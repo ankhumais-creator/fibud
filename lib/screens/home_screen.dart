@@ -282,7 +282,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               children: [
                 _buildHeader(context),
                 _buildDateNavigator(isDark),
-                const SizedBox(height: 20),
+                const SizedBox(height: 16),
+                _buildGoalCard(isDark),
+                const SizedBox(height: 10),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -768,6 +770,1090 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
       ),
     );
   }
+
+  Widget _buildGoalCard(bool isDark) {
+    // Check if there's no goal set
+    if (!widget.provider.hasGoal) {
+      return _buildEmptyGoalCard(isDark);
+    }
+
+    final goalName = widget.provider.goalName;
+    final goalTarget = widget.provider.goalTargetAmount;
+    final goalSaved = widget.provider.goalSavedAmount;
+    final progress = widget.provider.goalProgress;
+    final isComplete = progress >= 1.0;
+
+    // Wrapper with glow effect for 100% completion
+    if (isComplete) {
+      return _GlowingGoalCard(
+        isDark: isDark,
+        goalName: goalName,
+        goalTarget: goalTarget,
+        goalSaved: goalSaved,
+        progress: progress,
+        onTap: _showGoalManagerDialog,
+        formatCurrency: _formatCompactCurrency,
+        buildShimmer: _buildShimmerEffect,
+      );
+    }
+
+    return GestureDetector(
+      onTap: _showGoalManagerDialog,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF2D3436) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: _buildGoalCardContent(isDark, goalName, goalTarget, goalSaved, progress),
+      ),
+    );
+  }
+
+  Widget _buildGoalCardContent(bool isDark, String goalName, double goalTarget, double goalSaved, double progress) {
+    final isComplete = progress >= 1.0;
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            // Animated icon with pulse effect
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.8, end: 1.0),
+              duration: const Duration(milliseconds: 1500),
+              curve: Curves.easeInOut,
+              builder: (context, scale, child) {
+                final iconColor = isComplete 
+                  ? const Color(0xFFFFD700)
+                  : Color.lerp(const Color(0xFFFF6B6B), const Color(0xFF00B894), progress)!;
+                return Transform.scale(
+                  scale: scale,
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      color: iconColor.withOpacity(0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      isComplete ? Icons.emoji_events : Icons.stars_rounded, 
+                      color: iconColor,
+                      size: 20
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (isComplete)
+                    Text(
+                      "🎉 TARGET TERCAPAI!",
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: const Color(0xFFFFD700),
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                  if (isComplete) const SizedBox(height: 2),
+                  Text(
+                    goalName,
+                    style: TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : const Color(0xFF2D3436),
+                    ),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ],
+              ),
+            ),
+            const SizedBox(width: 12),
+            // Animated percentage badge
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0, end: progress),
+              duration: const Duration(milliseconds: 1200),
+              curve: Curves.easeOutCubic,
+              builder: (context, animatedProgress, child) {
+                final progressColor = isComplete 
+                  ? const Color(0xFFFFD700)
+                  : Color.lerp(const Color(0xFFFF6B6B), const Color(0xFF00B894), animatedProgress)!;
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: progressColor.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    "${(animatedProgress * 100).toInt()}%",
+                    style: TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: progressColor,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Animated Progress Bar with shimmer
+        LayoutBuilder(
+          builder: (context, constraints) {
+            return Stack(
+              children: [
+                // Background track
+                Container(
+                  height: 8,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.grey[700] : Colors.grey[200],
+                    borderRadius: BorderRadius.circular(4),
+                  ),
+                ),
+                // Animated progress fill
+                TweenAnimationBuilder<double>(
+                  tween: Tween(begin: 0, end: progress),
+                  duration: const Duration(milliseconds: 1200),
+                  curve: Curves.easeOutCubic,
+                  builder: (context, animatedProgress, child) {
+                    final progressColor = isComplete 
+                      ? const Color(0xFFFFD700)
+                      : Color.lerp(const Color(0xFFFF6B6B), const Color(0xFF00B894), animatedProgress)!;
+                    final progressColorLight = isComplete 
+                      ? const Color(0xFFFFA500)
+                      : Color.lerp(const Color(0xFFFFE66D), const Color(0xFF00B894), animatedProgress)!;
+                    
+                    return ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: Stack(
+                        children: [
+                          // Main progress bar
+                          AnimatedContainer(
+                            duration: const Duration(milliseconds: 300),
+                            height: 8,
+                            width: constraints.maxWidth * animatedProgress,
+                            decoration: BoxDecoration(
+                              gradient: LinearGradient(
+                                colors: [progressColor, progressColorLight],
+                                begin: Alignment.centerLeft,
+                                end: Alignment.centerRight,
+                              ),
+                              borderRadius: BorderRadius.circular(4),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: progressColor.withOpacity(0.5),
+                                  blurRadius: 8,
+                                  offset: const Offset(0, 2),
+                                ),
+                              ],
+                            ),
+                          ),
+                          // Shimmer effect
+                          if (animatedProgress > 0)
+                            _buildShimmerEffect(constraints.maxWidth * animatedProgress, progressColor),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 8),
+        // Animated text values
+        TweenAnimationBuilder<double>(
+          tween: Tween(begin: 0, end: 1),
+          duration: const Duration(milliseconds: 800),
+          curve: Curves.easeOut,
+          builder: (context, opacity, child) {
+            return Opacity(
+              opacity: opacity,
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Text(
+                    "Terkumpul: ${_formatCompactCurrency(goalSaved)}",
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: isDark ? Colors.grey[500] : Colors.grey[500],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                  Text(
+                    "Target: ${_formatCompactCurrency(goalTarget)}",
+                    style: TextStyle(
+                      fontSize: 10,
+                      color: isDark ? Colors.grey[500] : Colors.grey[500],
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ],
+              ),
+            );
+          },
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyGoalCard(bool isDark) {
+    return GestureDetector(
+      onTap: _showCreateGoalDialog,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF2D3436) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          border: Border.all(
+            color: isDark ? Colors.white12 : Colors.grey.withOpacity(0.2),
+            width: 1.5,
+            style: BorderStyle.solid,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
+              blurRadius: 8,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: const Color(0xFF6C5CE7).withOpacity(0.1),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(
+                Icons.add_task_rounded,
+                color: Color(0xFF6C5CE7),
+                size: 24,
+              ),
+            ),
+            const SizedBox(width: 16),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    "Belum ada target",
+                    style: TextStyle(
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                      color: isDark ? Colors.white : Colors.black87,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "Tap untuk buat target tabungan baru",
+                    style: TextStyle(
+                      fontSize: 12,
+                      color: isDark ? Colors.grey[400] : Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: const Color(0xFF6C5CE7),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Text(
+                "+ Buat",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showCreateGoalDialog() {
+    final nameController = TextEditingController();
+    final targetController = TextEditingController();
+    final isDark = widget.provider.isDark;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF2D3436) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: const Color(0xFF6C5CE7).withOpacity(0.15),
+                shape: BoxShape.circle,
+              ),
+              child: const Icon(Icons.stars_rounded, color: Color(0xFF6C5CE7), size: 20),
+            ),
+            const SizedBox(width: 12),
+            Text(
+              "Buat Target Tabungan",
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+                color: isDark ? Colors.white : Colors.black,
+              ),
+            ),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const SizedBox(height: 8),
+            TextField(
+              controller: nameController,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black),
+              decoration: InputDecoration(
+                labelText: "Nama Target",
+                hintText: "Contoh: iPhone 16, Liburan Bali...",
+                hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
+                labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+                filled: true,
+                fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                prefixIcon: Icon(Icons.flag_rounded, color: isDark ? Colors.grey[400] : Colors.grey),
+              ),
+            ),
+            const SizedBox(height: 16),
+            TextField(
+              controller: targetController,
+              keyboardType: TextInputType.number,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black),
+              decoration: InputDecoration(
+                labelText: "Target Jumlah (Rp)",
+                hintText: "Contoh: 10000000",
+                hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
+                labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+                filled: true,
+                fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                prefixIcon: Icon(Icons.attach_money, color: isDark ? Colors.grey[400] : Colors.grey),
+              ),
+            ),
+            const SizedBox(height: 12),
+            Container(
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: isDark ? Colors.blue.withOpacity(0.1) : Colors.blue.withOpacity(0.05),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Row(
+                children: [
+                  Icon(Icons.lightbulb_outline, color: Colors.blue[400], size: 20),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      "Tentukan target yang realistis dan motivatif!",
+                      style: TextStyle(
+                        fontSize: 11,
+                        color: Colors.blue[400],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: Text("Batal", style: TextStyle(color: Colors.grey[500])),
+          ),
+          ElevatedButton.icon(
+            icon: const Icon(Icons.check, size: 18),
+            label: const Text("Buat Target"),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6C5CE7),
+              foregroundColor: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            onPressed: () {
+              final name = nameController.text.trim();
+              final target = double.tryParse(targetController.text) ?? 0;
+              
+              if (name.isNotEmpty && target > 0) {
+                widget.provider.updateGoal(name: name, target: target, saved: 0);
+                Navigator.pop(ctx);
+                setState(() {});
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text("Target \"$name\" berhasil dibuat! 🎯"),
+                    backgroundColor: const Color(0xFF6C5CE7),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  Widget _buildShimmerEffect(double width, Color baseColor) {
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: -1.0, end: 2.0),
+      duration: const Duration(milliseconds: 1500),
+      curve: Curves.easeInOut,
+      builder: (context, shimmerPosition, child) {
+        return Container(
+          height: 8,
+          width: width,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(4),
+            gradient: LinearGradient(
+              begin: Alignment(shimmerPosition - 1, 0),
+              end: Alignment(shimmerPosition, 0),
+              colors: [
+                Colors.transparent,
+                Colors.white.withOpacity(0.4),
+                Colors.transparent,
+              ],
+              stops: const [0.0, 0.5, 1.0],
+            ),
+          ),
+        );
+      },
+      onEnd: () {
+        // The shimmer will play once on load
+      },
+    );
+  }
+
+
+  String _formatCompactCurrency(double amount) {
+    if (amount >= 1000000) {
+      return "Rp ${(amount / 1000000).toStringAsFixed(1)}jt";
+    } else if (amount >= 1000) {
+      return "Rp ${(amount / 1000).toStringAsFixed(0)}rb";
+    }
+    return "Rp ${amount.toInt()}";
+  }
+
+  void _showGoalManagerDialog() {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) => _GoalManagerSheet(
+        provider: widget.provider,
+        onUpdate: () => setState(() {}),
+      ),
+    );
+  }
+}
+
+// Goal Manager Sheet - Full CRUD for goals
+class _GoalManagerSheet extends StatefulWidget {
+  final WalletProvider provider;
+  final VoidCallback onUpdate;
+
+  const _GoalManagerSheet({
+    required this.provider,
+    required this.onUpdate,
+  });
+
+  @override
+  State<_GoalManagerSheet> createState() => _GoalManagerSheetState();
+}
+
+class _GoalManagerSheetState extends State<_GoalManagerSheet> {
+  late TextEditingController _nameController;
+  late TextEditingController _targetController;
+  late TextEditingController _savedController;
+  bool _isEditing = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _nameController = TextEditingController(text: widget.provider.goalName);
+    _targetController = TextEditingController(text: widget.provider.goalTargetAmount.toInt().toString());
+    _savedController = TextEditingController();
+  }
+
+  @override
+  void dispose() {
+    _nameController.dispose();
+    _targetController.dispose();
+    _savedController.dispose();
+    super.dispose();
+  }
+
+  String _formatCurrency(double amount) {
+    return "Rp ${amount.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}";
+  }
+
+  void _addSaving() {
+    final amount = double.tryParse(_savedController.text) ?? 0;
+    if (amount != 0) {
+      final currentSaved = widget.provider.goalSavedAmount;
+      widget.provider.updateGoal(saved: currentSaved + amount);
+      _savedController.clear();
+      widget.onUpdate();
+      setState(() {});
+    }
+  }
+
+  void _saveEdit() {
+    final name = _nameController.text.trim();
+    final target = double.tryParse(_targetController.text) ?? widget.provider.goalTargetAmount;
+    
+    if (name.isNotEmpty && target > 0) {
+      widget.provider.updateGoal(name: name, target: target);
+      widget.onUpdate();
+      setState(() => _isEditing = false);
+    }
+  }
+
+  void _resetGoal() {
+    final isDark = widget.provider.isDark;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF2D3436) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Text(
+          "Kelola Target",
+          style: TextStyle(color: isDark ? Colors.white : Colors.black),
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Text(
+              "Pilih aksi yang ingin dilakukan:",
+              style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+            ),
+            const SizedBox(height: 16),
+            // Create New Goal Button
+            SizedBox(
+              width: double.infinity,
+              child: ElevatedButton.icon(
+                icon: const Icon(Icons.add_task, size: 18),
+                label: const Text("Buat Target Baru"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6C5CE7),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _showNewGoalDialog();
+                },
+              ),
+            ),
+            const SizedBox(height: 10),
+            // Delete Goal Button
+            SizedBox(
+              width: double.infinity,
+              child: OutlinedButton.icon(
+                icon: const Icon(Icons.delete_outline, size: 18),
+                label: const Text("Hapus Target"),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: Colors.redAccent,
+                  side: const BorderSide(color: Colors.redAccent),
+                  padding: const EdgeInsets.symmetric(vertical: 12),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () {
+                  Navigator.pop(ctx);
+                  _confirmDeleteGoal();
+                },
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _confirmDeleteGoal() {
+    final isDark = widget.provider.isDark;
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF2D3436) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            const Icon(Icons.warning_amber_rounded, color: Colors.redAccent, size: 28),
+            const SizedBox(width: 10),
+            Text(
+              "Hapus Target?",
+              style: TextStyle(color: isDark ? Colors.white : Colors.black),
+            ),
+          ],
+        ),
+        content: Text(
+          "Target \"${widget.provider.goalName}\" akan dihapus beserta semua progressnya. Tindakan ini tidak dapat dibatalkan.",
+          style: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.redAccent,
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () {
+              widget.provider.clearGoal();
+              widget.onUpdate();
+              Navigator.pop(ctx);
+              Navigator.of(context).pop();
+              ScaffoldMessenger.of(context).showSnackBar(
+                const SnackBar(
+                  content: Text("Target berhasil dihapus"),
+                  backgroundColor: Colors.redAccent,
+                  behavior: SnackBarBehavior.floating,
+                ),
+              );
+            },
+            child: const Text("Ya, Hapus", style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _showNewGoalDialog() {
+    final newNameController = TextEditingController();
+    final newTargetController = TextEditingController();
+    final isDark = widget.provider.isDark;
+
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: isDark ? const Color(0xFF2D3436) : Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: Row(
+          children: [
+            const Icon(Icons.add_task, color: Color(0xFF6C5CE7)),
+            const SizedBox(width: 10),
+            Text("Target Baru", style: TextStyle(color: isDark ? Colors.white : Colors.black)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            TextField(
+              controller: newNameController,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black),
+              decoration: InputDecoration(
+                labelText: "Nama Target",
+                hintText: "Contoh: iPhone 16 Pro",
+                labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+                filled: true,
+                fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                prefixIcon: Icon(Icons.stars, color: isDark ? Colors.grey[400] : Colors.grey),
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: newTargetController,
+              keyboardType: TextInputType.number,
+              style: TextStyle(color: isDark ? Colors.white : Colors.black),
+              decoration: InputDecoration(
+                labelText: "Target Jumlah (Rp)",
+                hintText: "Contoh: 25000000",
+                labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+                filled: true,
+                fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                prefixIcon: Icon(Icons.attach_money, color: isDark ? Colors.grey[400] : Colors.grey),
+              ),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
+          ),
+          ElevatedButton(
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6C5CE7),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+            ),
+            onPressed: () {
+              final name = newNameController.text.trim();
+              final target = double.tryParse(newTargetController.text) ?? 0;
+              
+              if (name.isNotEmpty && target > 0) {
+                widget.provider.updateGoal(name: name, target: target, saved: 0);
+                _nameController.text = name;
+                _targetController.text = target.toInt().toString();
+                widget.onUpdate();
+                Navigator.pop(ctx);
+                Navigator.pop(context);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text("Target baru \"$name\" berhasil dibuat! 🎯"),
+                    backgroundColor: const Color(0xFF6C5CE7),
+                    behavior: SnackBarBehavior.floating,
+                  ),
+                );
+              }
+            },
+            child: const Text("Buat Target", style: TextStyle(color: Colors.white)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final isDark = widget.provider.isDark;
+    final progress = widget.provider.goalProgress;
+    final isComplete = progress >= 1.0;
+    final progressColor = isComplete 
+      ? const Color(0xFFFFD700) 
+      : Color.lerp(const Color(0xFFFF6B6B), const Color(0xFF00B894), progress)!;
+
+    return Container(
+      decoration: BoxDecoration(
+        color: isDark ? const Color(0xFF2D3436) : Colors.white,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
+      padding: EdgeInsets.only(
+        bottom: MediaQuery.of(context).viewInsets.bottom,
+      ),
+      child: SingleChildScrollView(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              // Handle bar
+              Center(
+                child: Container(
+                  width: 40,
+                  height: 4,
+                  decoration: BoxDecoration(
+                    color: Colors.grey[400],
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 20),
+              
+              // Header
+              Row(
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: progressColor.withOpacity(0.15),
+                      shape: BoxShape.circle,
+                    ),
+                    child: Icon(
+                      isComplete ? Icons.emoji_events : Icons.stars_rounded,
+                      color: progressColor,
+                      size: 24,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          "Kelola Target",
+                          style: TextStyle(
+                            fontSize: 20,
+                            fontWeight: FontWeight.bold,
+                            color: isDark ? Colors.white : Colors.black,
+                          ),
+                        ),
+                        Text(
+                          isComplete ? "🎉 Target tercapai!" : "${(progress * 100).toInt()}% tercapai",
+                          style: TextStyle(
+                            fontSize: 13,
+                            color: progressColor,
+                            fontWeight: FontWeight.w500,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    onPressed: () => setState(() => _isEditing = !_isEditing),
+                    icon: Icon(
+                      _isEditing ? Icons.close : Icons.edit,
+                      color: isDark ? Colors.white70 : Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 24),
+
+              // Goal Info Card
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100],
+                  borderRadius: BorderRadius.circular(16),
+                  border: isComplete ? Border.all(color: const Color(0xFFFFD700).withOpacity(0.5), width: 2) : null,
+                ),
+                child: _isEditing ? _buildEditForm(isDark) : _buildInfoDisplay(isDark, progressColor),
+              ),
+              const SizedBox(height: 20),
+
+              // Quick Add Savings Section (only if not complete)
+              if (!isComplete && !_isEditing) ...[
+                Text(
+                  "Tambah Setoran",
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: isDark ? Colors.white70 : Colors.grey[700],
+                  ),
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _savedController,
+                        keyboardType: TextInputType.number,
+                        style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                        decoration: InputDecoration(
+                          hintText: "Masukkan jumlah...",
+                          hintStyle: TextStyle(color: Colors.grey[500]),
+                          filled: true,
+                          fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[200],
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(12),
+                            borderSide: BorderSide.none,
+                          ),
+                          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          prefixText: "Rp ",
+                          prefixStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    ElevatedButton(
+                      onPressed: _addSaving,
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF00B894),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                      child: const Icon(Icons.add, color: Colors.white),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  "💡 Gunakan angka negatif untuk mengurangi",
+                  style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+                ),
+                const SizedBox(height: 20),
+              ],
+
+              // Action Buttons
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton.icon(
+                      onPressed: _resetGoal,
+                      icon: const Icon(Icons.refresh, size: 18),
+                      label: const Text("Target Baru"),
+                      style: OutlinedButton.styleFrom(
+                        foregroundColor: Colors.orange,
+                        side: const BorderSide(color: Colors.orange),
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                      },
+                      icon: const Icon(Icons.check, size: 18),
+                      label: const Text("Selesai"),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: const Color(0xFF6C5CE7),
+                        foregroundColor: Colors.white,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 10),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoDisplay(bool isDark, Color progressColor) {
+    return Column(
+      children: [
+        // Goal Name & Progress
+        Row(
+          children: [
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    widget.provider.goalName,
+                    style: TextStyle(
+                      fontSize: 18,
+                      fontWeight: FontWeight.bold,
+                      color: isDark ? Colors.white : Colors.black,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    "${_formatCurrency(widget.provider.goalSavedAmount)} / ${_formatCurrency(widget.provider.goalTargetAmount)}",
+                    style: TextStyle(
+                      fontSize: 13,
+                      color: isDark ? Colors.grey[400] : Colors.grey[600],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+              decoration: BoxDecoration(
+                color: progressColor.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: Text(
+                "${(widget.provider.goalProgress * 100).toInt()}%",
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: progressColor,
+                ),
+              ),
+            ),
+          ],
+        ),
+        const SizedBox(height: 16),
+        // Progress Bar
+        ClipRRect(
+          borderRadius: BorderRadius.circular(6),
+          child: LinearProgressIndicator(
+            value: widget.provider.goalProgress,
+            minHeight: 10,
+            backgroundColor: isDark ? Colors.grey[700] : Colors.grey[300],
+            valueColor: AlwaysStoppedAnimation<Color>(progressColor),
+          ),
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "Sisa: ${_formatCurrency((widget.provider.goalTargetAmount - widget.provider.goalSavedAmount).abs())}",
+              style: TextStyle(fontSize: 11, color: Colors.grey[500]),
+            ),
+            if (widget.provider.goalProgress >= 1.0)
+              const Text(
+                "🎉 Selamat!",
+                style: TextStyle(fontSize: 11, color: Color(0xFFFFD700)),
+              ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEditForm(bool isDark) {
+    return Column(
+      children: [
+        TextField(
+          controller: _nameController,
+          style: TextStyle(color: isDark ? Colors.white : Colors.black),
+          decoration: InputDecoration(
+            labelText: "Nama Target",
+            labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+            filled: true,
+            fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextField(
+          controller: _targetController,
+          keyboardType: TextInputType.number,
+          style: TextStyle(color: isDark ? Colors.white : Colors.black),
+          decoration: InputDecoration(
+            labelText: "Target Jumlah (Rp)",
+            labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+            filled: true,
+            fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.white,
+            border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+          ),
+        ),
+        const SizedBox(height: 16),
+        SizedBox(
+          width: double.infinity,
+          child: ElevatedButton(
+            onPressed: _saveEdit,
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFF6C5CE7),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+            ),
+            child: const Text("Simpan Perubahan", style: TextStyle(color: Colors.white)),
+          ),
+        ),
+      ],
+    );
+  }
 }
 
 // AddTransactionModal tetap sama seperti sebelumnya
@@ -1094,6 +2180,541 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
           child: Icon(icon, size: 24, color: textColor.withOpacity(0.7)),
         ),
       ),
+    );
+  }
+
+  Widget _buildGoalCard(bool isDark) {
+    final goalName = widget.provider.goalName;
+    final goalTarget = widget.provider.goalTargetAmount;
+    final goalSaved = widget.provider.goalSavedAmount;
+    final progress = widget.provider.goalProgress;
+
+    return GestureDetector(
+      onTap: _showGoalManagerDialog,
+      child: Container(
+        margin: const EdgeInsets.symmetric(horizontal: 24),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        decoration: BoxDecoration(
+          color: isDark ? const Color(0xFF2D3436) : Colors.white,
+          borderRadius: BorderRadius.circular(16),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+              blurRadius: 10,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF6C5CE7).withOpacity(0.15),
+                    shape: BoxShape.circle,
+                  ),
+                  child: const Icon(Icons.stars_rounded, color: Color(0xFF6C5CE7), size: 20),
+                ),
+                const SizedBox(width: 12),
+                Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      "TARGET BULAN INI",
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: isDark ? Colors.grey[400] : Colors.grey[600],
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      goalName,
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                        color: isDark ? Colors.white : const Color(0xFF2D3436),
+                      ),
+                    ),
+                  ],
+                ),
+                const Spacer(),
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF00B894).withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Text(
+                    "${(progress * 100).toInt()}%",
+                    style: const TextStyle(
+                      fontSize: 12,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF00B894),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Stack(
+              children: [
+                Container(
+                  height: 6,
+                  decoration: BoxDecoration(
+                    color: isDark ? Colors.grey[700] : Colors.grey[200],
+                    borderRadius: BorderRadius.circular(3),
+                  ),
+                ),
+                FractionallySizedBox(
+                  widthFactor: progress,
+                  child: Container(
+                    height: 6,
+                    decoration: BoxDecoration(
+                      gradient: const LinearGradient(
+                        colors: [Color(0xFF6C5CE7), Color(0xFFa29bfe)],
+                      ),
+                      borderRadius: BorderRadius.circular(3),
+                      boxShadow: [
+                        BoxShadow(
+                          color: const Color(0xFF6C5CE7).withOpacity(0.4),
+                          blurRadius: 6,
+                          offset: const Offset(0, 2),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Text(
+                  "Terkumpul: ${_formatCompactCurrency(goalSaved)}",
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: isDark ? Colors.grey[500] : Colors.grey[500],
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+                Text(
+                  "Target: ${_formatCompactCurrency(goalTarget)}",
+                  style: TextStyle(
+                    fontSize: 10,
+                    color: isDark ? Colors.grey[500] : Colors.grey[500],
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  String _formatCompactCurrency(double amount) {
+    if (amount >= 1000000) {
+      return "Rp ${(amount / 1000000).toStringAsFixed(1)}jt";
+    } else if (amount >= 1000) {
+      return "Rp ${(amount / 1000).toStringAsFixed(0)}rb";
+    }
+    return "Rp ${amount.toInt()}";
+  }
+
+  void _showGoalManagerDialog() {
+    final _amountController = TextEditingController();
+    showDialog(
+      context: context, 
+      builder: (context) {
+        final isDark = widget.provider.isDark;
+        return AlertDialog(
+          backgroundColor: isDark ? const Color(0xFF2D3436) : Colors.white,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text("Kelola Target", style: TextStyle(color: isDark ? Colors.white : Colors.black)),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text(
+                widget.provider.goalName, 
+                style: TextStyle(
+                  fontSize: 18, 
+                  fontWeight: FontWeight.bold,
+                  color: const Color(0xFF6C5CE7)
+                )
+              ),
+              const SizedBox(height: 10),
+              TextField(
+                controller: _amountController,
+                keyboardType: TextInputType.number,
+                style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                decoration: InputDecoration(
+                  labelText: "Tambah Setoran (Rp)",
+                  labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
+                  filled: true,
+                  fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
+                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                ),
+              ),
+              const SizedBox(height: 10),
+              Text(
+                "Masukkan angka positif untuk menambah, negatif untuk mengurangi.",
+                style: TextStyle(fontSize: 11, color: isDark ? Colors.grey[400] : Colors.grey[600]),
+                textAlign: TextAlign.center,
+              )
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text("Batal", style: TextStyle(color: Colors.grey)),
+            ),
+            ElevatedButton(
+              style: ElevatedButton.styleFrom(
+                backgroundColor: const Color(0xFF6C5CE7),
+                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+              ),
+              onPressed: () {
+                final amount = double.tryParse(_amountController.text) ?? 0;
+                if (amount != 0) {
+                  final currentSaved = widget.provider.goalSavedAmount;
+                  widget.provider.updateGoal(saved: currentSaved + amount);
+                  Navigator.pop(context);
+                }
+              },
+              child: const Text("SIMPAN", style: TextStyle(color: Colors.white)),
+            )
+          ],
+        );
+      }
+    );
+  }
+}
+
+// Glowing Goal Card Widget for 100% completion celebration
+class _GlowingGoalCard extends StatefulWidget {
+  final bool isDark;
+  final String goalName;
+  final double goalTarget;
+  final double goalSaved;
+  final double progress;
+  final VoidCallback onTap;
+  final String Function(double) formatCurrency;
+  final Widget Function(double, Color) buildShimmer;
+
+  const _GlowingGoalCard({
+    required this.isDark,
+    required this.goalName,
+    required this.goalTarget,
+    required this.goalSaved,
+    required this.progress,
+    required this.onTap,
+    required this.formatCurrency,
+    required this.buildShimmer,
+  });
+
+  @override
+  State<_GlowingGoalCard> createState() => _GlowingGoalCardState();
+}
+
+class _GlowingGoalCardState extends State<_GlowingGoalCard> with SingleTickerProviderStateMixin {
+  late AnimationController _glowController;
+  late Animation<double> _glowAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _glowController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+    _glowAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _glowController, curve: Curves.easeInOut),
+    );
+    _glowController.repeat(reverse: true);
+  }
+
+  @override
+  void dispose() {
+    _glowController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: _glowAnimation,
+      builder: (context, child) {
+        final pulseValue = _glowAnimation.value;
+        
+        return GestureDetector(
+          onTap: widget.onTap,
+          child: Container(
+            margin: const EdgeInsets.symmetric(horizontal: 24),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  widget.isDark ? const Color(0xFF2D3436) : Colors.white,
+                  widget.isDark 
+                    ? Color.lerp(const Color(0xFF2D3436), const Color(0xFFFFD700), pulseValue * 0.2)!
+                    : Color.lerp(Colors.white, const Color(0xFFFFD700), pulseValue * 0.15)!,
+                ],
+              ),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(
+                color: Color.lerp(
+                  const Color(0xFFFFD700).withOpacity(0.4),
+                  const Color(0xFFFFD700),
+                  pulseValue,
+                )!,
+                width: 2 + (pulseValue * 1),
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: const Color(0xFFFFD700).withOpacity(0.3 + (pulseValue * 0.4)),
+                  blurRadius: 15 + (pulseValue * 20),
+                  spreadRadius: pulseValue * 8,
+                  offset: const Offset(0, 4),
+                ),
+                BoxShadow(
+                  color: const Color(0xFFFFA500).withOpacity(0.2 + (pulseValue * 0.3)),
+                  blurRadius: 30 + (pulseValue * 15),
+                  spreadRadius: pulseValue * 5,
+                ),
+                BoxShadow(
+                  color: const Color(0xFFFFE066).withOpacity(pulseValue * 0.3),
+                  blurRadius: 40,
+                  spreadRadius: pulseValue * 3,
+                ),
+              ],
+            ),
+            child: _buildContent(),
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _buildContent() {
+    const goldColor = Color(0xFFFFD700);
+    const orangeColor = Color(0xFFFFA500);
+    
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            // Trophy icon with glow
+            AnimatedBuilder(
+              animation: _glowAnimation,
+              builder: (context, child) {
+                return Transform.scale(
+                  scale: 1.0 + (_glowAnimation.value * 0.1),
+                  child: Container(
+                    padding: const EdgeInsets.all(8),
+                    decoration: BoxDecoration(
+                      gradient: RadialGradient(
+                        colors: [
+                          goldColor.withOpacity(0.3 + (_glowAnimation.value * 0.2)),
+                          goldColor.withOpacity(0.1),
+                        ],
+                      ),
+                      shape: BoxShape.circle,
+                      boxShadow: [
+                        BoxShadow(
+                          color: goldColor.withOpacity(_glowAnimation.value * 0.5),
+                          blurRadius: 10,
+                          spreadRadius: _glowAnimation.value * 3,
+                        ),
+                      ],
+                    ),
+                    child: const Icon(
+                      Icons.emoji_events, 
+                      color: goldColor,
+                      size: 22
+                    ),
+                  ),
+                );
+              },
+            ),
+            const SizedBox(width: 12),
+            Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                AnimatedBuilder(
+                  animation: _glowAnimation,
+                  builder: (context, child) {
+                    return Text(
+                      "🎉 TARGET TERCAPAI!",
+                      style: TextStyle(
+                        fontSize: 10,
+                        color: Color.lerp(goldColor, orangeColor, _glowAnimation.value),
+                        fontWeight: FontWeight.bold,
+                        letterSpacing: 0.5,
+                        shadows: [
+                          Shadow(
+                            color: goldColor.withOpacity(_glowAnimation.value * 0.5),
+                            blurRadius: 8,
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  widget.goalName,
+                  style: TextStyle(
+                    fontSize: 14,
+                    fontWeight: FontWeight.bold,
+                    color: widget.isDark ? Colors.white : const Color(0xFF2D3436),
+                  ),
+                ),
+              ],
+            ),
+            const Spacer(),
+            // 100% badge with glow
+            AnimatedBuilder(
+              animation: _glowAnimation,
+              builder: (context, child) {
+                return Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        goldColor.withOpacity(0.2 + (_glowAnimation.value * 0.15)),
+                        orangeColor.withOpacity(0.2 + (_glowAnimation.value * 0.1)),
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(10),
+                    border: Border.all(
+                      color: goldColor.withOpacity(0.5 + (_glowAnimation.value * 0.5)),
+                      width: 1,
+                    ),
+                    boxShadow: [
+                      BoxShadow(
+                        color: goldColor.withOpacity(_glowAnimation.value * 0.4),
+                        blurRadius: 8,
+                        spreadRadius: _glowAnimation.value * 2,
+                      ),
+                    ],
+                  ),
+                  child: Text(
+                    "100%",
+                    style: TextStyle(
+                      fontSize: 13,
+                      fontWeight: FontWeight.bold,
+                      color: goldColor,
+                      shadows: [
+                        Shadow(
+                          color: goldColor.withOpacity(_glowAnimation.value * 0.6),
+                          blurRadius: 6,
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        // Full golden progress bar
+        Stack(
+          children: [
+            Container(
+              height: 8,
+              decoration: BoxDecoration(
+                color: widget.isDark ? Colors.grey[700] : Colors.grey[200],
+                borderRadius: BorderRadius.circular(4),
+              ),
+            ),
+            AnimatedBuilder(
+              animation: _glowAnimation,
+              builder: (context, child) {
+                return Container(
+                  height: 8,
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        goldColor,
+                        Color.lerp(goldColor, orangeColor, _glowAnimation.value)!,
+                        goldColor,
+                      ],
+                    ),
+                    borderRadius: BorderRadius.circular(4),
+                    boxShadow: [
+                      BoxShadow(
+                        color: goldColor.withOpacity(0.5 + (_glowAnimation.value * 0.3)),
+                        blurRadius: 8 + (_glowAnimation.value * 8),
+                        offset: const Offset(0, 2),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            // Continuous shimmer for celebration
+            TweenAnimationBuilder<double>(
+              tween: Tween(begin: -1.0, end: 2.0),
+              duration: const Duration(milliseconds: 1200),
+              curve: Curves.linear,
+              builder: (context, shimmerPos, child) {
+                return Container(
+                  height: 8,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(4),
+                    gradient: LinearGradient(
+                      begin: Alignment(shimmerPos - 1, 0),
+                      end: Alignment(shimmerPos, 0),
+                      colors: [
+                        Colors.transparent,
+                        Colors.white.withOpacity(0.6),
+                        Colors.transparent,
+                      ],
+                      stops: const [0.0, 0.5, 1.0],
+                    ),
+                  ),
+                );
+              },
+              onEnd: () {
+                if (mounted) setState(() {});
+              },
+            ),
+          ],
+        ),
+        const SizedBox(height: 8),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              "Terkumpul: ${widget.formatCurrency(widget.goalSaved)}",
+              style: TextStyle(
+                fontSize: 10,
+                color: widget.isDark ? Colors.grey[400] : Colors.grey[600],
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+            Text(
+              "Target: ${widget.formatCurrency(widget.goalTarget)}",
+              style: TextStyle(
+                fontSize: 10,
+                color: widget.isDark ? Colors.grey[400] : Colors.grey[600],
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ],
     );
   }
 }
