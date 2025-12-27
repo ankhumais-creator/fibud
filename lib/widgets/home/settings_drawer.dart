@@ -19,7 +19,7 @@ class SettingsDrawer extends StatelessWidget {
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final cardColor = Theme.of(context).cardColor;
     final textColor = Theme.of(context).colorScheme.onSurface;
-    final bgColor = isDark ? const Color(0xFF1A1A2E) : Colors.white;
+    final bgColor = Theme.of(context).scaffoldBackgroundColor;
 
     return Drawer(
       backgroundColor: bgColor,
@@ -126,37 +126,8 @@ class SettingsDrawer extends StatelessWidget {
                   
                   const SizedBox(height: 16),
                   
-                  // Settings Section
-                  _buildSectionTitle('Pengaturan', textColor),
-                  _buildMenuItem(
-                    context,
-                    icon: Icons.notifications_outlined,
-                    title: 'Pengingat',
-                    subtitle: 'Reminder input transaksi',
-                    color: const Color(0xFFE17055),
-                    onTap: () => _showComingSoonDialog(context, 'Pengingat'),
-                  ),
-                  _buildMenuItem(
-                    context,
-                    icon: Icons.lock_outline,
-                    title: 'Kunci Aplikasi',
-                    subtitle: 'PIN atau sidik jari',
-                    color: const Color(0xFF636E72),
-                    onTap: () => _showComingSoonDialog(context, 'Kunci Aplikasi'),
-                  ),
-                  
-                  const SizedBox(height: 16),
-                  
                   // About Section
                   _buildSectionTitle('Lainnya', textColor),
-                  _buildMenuItem(
-                    context,
-                    icon: Icons.star_outline,
-                    title: 'Beri Rating',
-                    subtitle: 'Bantu kami dengan ulasan',
-                    color: const Color(0xFFFDCB6E),
-                    onTap: () => _showComingSoonDialog(context, 'Beri Rating'),
-                  ),
                   _buildMenuItem(
                     context,
                     icon: Icons.info_outline,
