@@ -287,126 +287,137 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
       insetPadding: const EdgeInsets.all(20),
       child: Container(
-        padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + bottomInset),
-        constraints: const BoxConstraints(maxHeight: 600),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    widget.existingCategory == null ? "Kategori Baru" : "Edit Kategori",
-                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: textColor),
-                  ),
-                  IconButton(
-                    onPressed: () => Navigator.pop(context),
-                    icon: const Icon(Icons.close, color: Colors.grey),
-                  )
-                ],
-              ),
-              const SizedBox(height: 20),
-              
-              _buildLabel("Nama Kategori", textColor),
-              TextField(
-                controller: _nameController,
-                style: TextStyle(color: textColor),
-                decoration: InputDecoration(
-                  hintText: "Contoh: Jajan Sore",
-                  hintStyle: TextStyle(color: Colors.grey[500]),
-                  filled: true,
-                  fillColor: inputColor,
-                  prefixIcon: const Icon(Icons.label_outline, color: Colors.grey),
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                ),
-              ),
-              const SizedBox(height: 16),
-
-              if (widget.initialType == TransactionType.expense) ...[
-                _buildLabel("Batas Anggaran (Opsional)", textColor),
-                TextField(
-                  controller: _budgetController,
-                  keyboardType: TextInputType.number,
-                  inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-                  style: TextStyle(color: textColor),
-                  decoration: InputDecoration(
-                    hintText: "Rp 0 (Tidak terbatas)",
-                    hintStyle: TextStyle(color: Colors.grey[500]),
-                    filled: true,
-                    fillColor: inputColor,
-                    prefixIcon: const Icon(Icons.savings_outlined, color: Colors.grey),
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                  ),
-                ),
-                const SizedBox(height: 16),
-              ],
-
-              _buildLabel("Pilih Warna", textColor),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: _availableColors.map((color) {
-                  return GestureDetector(
-                    onTap: () => setState(() => _selectedColor = color),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 200),
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: color,
-                        shape: BoxShape.circle,
-                        border: _selectedColor == color 
-                          ? Border.all(color: textColor, width: 3) 
-                          : null,
-                      ),
-                      child: _selectedColor == color 
-                        ? const Icon(Icons.check, color: Colors.white, size: 20) 
-                        : null,
-                    ),
-                  );
-                }).toList(),
-              ),
-              const SizedBox(height: 16),
-
-              _buildLabel("Pilih Ikon", textColor),
-              Container(
-                height: 160,
-                decoration: BoxDecoration(
-                  color: inputColor,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: isDark ? Colors.white12 : Colors.grey[200]!),
-                ),
-                child: GridView.builder(
-                  padding: const EdgeInsets.all(12),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 5,
-                    crossAxisSpacing: 10,
-                    mainAxisSpacing: 10,
-                  ),
-                  itemCount: _availableIcons.length,
-                  itemBuilder: (context, index) {
-                    final icon = _availableIcons[index];
-                    final isSelected = _selectedIcon == icon;
-                    return GestureDetector(
-                      onTap: () => setState(() => _selectedIcon = icon),
-                      child: AnimatedContainer(
-                        duration: const Duration(milliseconds: 200),
-                        decoration: BoxDecoration(
-                          color: isSelected ? _selectedColor : cardColor,
-                          borderRadius: BorderRadius.circular(12),
-                          border: isSelected ? null : Border.all(color: isDark ? Colors.white10 : Colors.grey[300]!),
+        padding: EdgeInsets.only(bottom: bottomInset),
+        constraints: const BoxConstraints(maxHeight: 550),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            // Scrollable content
+            Flexible(
+              child: SingleChildScrollView(
+                padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text(
+                          widget.existingCategory == null ? "Kategori Baru" : "Edit Kategori",
+                          style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: textColor),
                         ),
-                        child: Icon(icon, color: isSelected ? Colors.white : Colors.grey[600], size: 20),
+                        IconButton(
+                          onPressed: () => Navigator.pop(context),
+                          icon: const Icon(Icons.close, color: Colors.grey),
+                        )
+                      ],
+                    ),
+                    const SizedBox(height: 20),
+                    
+                    _buildLabel("Nama Kategori", textColor),
+                    TextField(
+                      controller: _nameController,
+                      style: TextStyle(color: textColor),
+                      decoration: InputDecoration(
+                        hintText: "Contoh: Jajan Sore",
+                        hintStyle: TextStyle(color: Colors.grey[500]),
+                        filled: true,
+                        fillColor: inputColor,
+                        prefixIcon: const Icon(Icons.label_outline, color: Colors.grey),
+                        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                       ),
-                    );
-                  },
+                    ),
+                    const SizedBox(height: 16),
+
+                    if (widget.initialType == TransactionType.expense) ...[
+                      _buildLabel("Batas Anggaran (Opsional)", textColor),
+                      TextField(
+                        controller: _budgetController,
+                        keyboardType: TextInputType.number,
+                        inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                        style: TextStyle(color: textColor),
+                        decoration: InputDecoration(
+                          hintText: "Rp 0 (Tidak terbatas)",
+                          hintStyle: TextStyle(color: Colors.grey[500]),
+                          filled: true,
+                          fillColor: inputColor,
+                          prefixIcon: const Icon(Icons.savings_outlined, color: Colors.grey),
+                          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                    ],
+
+                    _buildLabel("Pilih Warna", textColor),
+                    Wrap(
+                      spacing: 12,
+                      runSpacing: 12,
+                      children: _availableColors.map((color) {
+                        return GestureDetector(
+                          onTap: () => setState(() => _selectedColor = color),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 200),
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(
+                              color: color,
+                              shape: BoxShape.circle,
+                              border: _selectedColor == color 
+                                ? Border.all(color: textColor, width: 3) 
+                                : null,
+                            ),
+                            child: _selectedColor == color 
+                              ? const Icon(Icons.check, color: Colors.white, size: 20) 
+                              : null,
+                          ),
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 16),
+
+                    _buildLabel("Pilih Ikon", textColor),
+                    Container(
+                      height: 140,
+                      decoration: BoxDecoration(
+                        color: inputColor,
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: isDark ? Colors.white12 : Colors.grey[200]!),
+                      ),
+                      child: GridView.builder(
+                        padding: const EdgeInsets.all(12),
+                        gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: 6,
+                          crossAxisSpacing: 8,
+                          mainAxisSpacing: 8,
+                        ),
+                        itemCount: _availableIcons.length,
+                        itemBuilder: (context, index) {
+                          final icon = _availableIcons[index];
+                          final isSelected = _selectedIcon == icon;
+                          return GestureDetector(
+                            onTap: () => setState(() => _selectedIcon = icon),
+                            child: AnimatedContainer(
+                              duration: const Duration(milliseconds: 200),
+                              decoration: BoxDecoration(
+                                color: isSelected ? _selectedColor : cardColor,
+                                borderRadius: BorderRadius.circular(10),
+                                border: isSelected ? null : Border.all(color: isDark ? Colors.white10 : Colors.grey[300]!),
+                              ),
+                              child: Icon(icon, color: isSelected ? Colors.white : Colors.grey[600], size: 18),
+                            ),
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 24),
-
-              SizedBox(
+            ),
+            // Fixed bottom button
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 16, 20, 20),
+              child: SizedBox(
                 width: double.infinity,
                 height: 50,
                 child: ElevatedButton(
@@ -418,9 +429,9 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                   onPressed: _save,
                   child: Text("SIMPAN KATEGORI", style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1)),
                 ),
-              )
-            ],
-          ),
+              ),
+            ),
+          ],
         ),
       ),
     );
