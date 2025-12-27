@@ -87,10 +87,12 @@ class _HomeScreenState extends State<HomeScreen>
 
   // --- Dialog Handlers ---
   void _showExportDialog() {
+    TransactionListSheet.collapseSheet();
     ExportDialog.show(context, provider: widget.provider);
   }
 
   void _showSetBudgetDialog(Category category) {
+    TransactionListSheet.collapseSheet();
     BudgetDialog.show(
       context,
       category: category,
@@ -99,6 +101,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _showCreateGoalDialog() {
+    TransactionListSheet.collapseSheet();
     CreateGoalDialog.show(
       context,
       provider: widget.provider,
@@ -107,6 +110,7 @@ class _HomeScreenState extends State<HomeScreen>
   }
 
   void _showGoalManagerDialog() {
+    TransactionListSheet.collapseSheet();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -120,6 +124,7 @@ class _HomeScreenState extends State<HomeScreen>
 
   // --- Chart Category Selection ---
   void _onChartCategorySelected(String? categoryId) {
+    TransactionListSheet.collapseSheet();
     setState(() {
       _selectedCategoryId = categoryId;
     });
@@ -169,49 +174,59 @@ class _HomeScreenState extends State<HomeScreen>
         bottom: true,
         child: Stack(
           children: [
-            Column(
-              children: [
-                AppHeader(
-                  provider: widget.provider,
-                  onExportTap: _showExportDialog,
-                  onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer(),
-                ),
-                DateNavigator(
-                  provider: widget.provider,
-                  isDark: isDark,
-                ),
-                const SizedBox(height: 16),
-                // Goal card
-                GoalCard(
-                  provider: widget.provider,
-                  isDark: isDark,
-                  onTap: _showGoalManagerDialog,
-                  onCreateGoal: _showCreateGoalDialog,
-                  onCelebrate: () {
-                    widget.provider.clearGoal();
-                    setState(() {});
-                  },
-                ),
-                Expanded(
-                  child: LayoutBuilder(
-                    builder: (context, constraints) {
-                      return ChartWithCategories(
-                        expenseData: expenseData,
-                        isDark: isDark,
-                        centerLabel: centerLabel,
-                        centerValue: centerValue,
-                        centerColor: centerColor,
-                        constraints: constraints,
-                        provider: widget.provider,
-                        selectedCategoryId: _selectedCategoryId,
-                        onCategorySelected: _onChartCategorySelected,
-                        onCategoryLongPress: _showSetBudgetDialog,
-                        gridAnimController: _gridAnimController,
-                      );
+            // Wrap background in GestureDetector to close sheet when tapping outside
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: () {
+                // Collapse sheet when tapping on background area
+                if (TransactionListSheet.isExpanded) {
+                  TransactionListSheet.collapseSheet();
+                }
+              },
+              child: Column(
+                children: [
+                  AppHeader(
+                    provider: widget.provider,
+                    onExportTap: _showExportDialog,
+                    onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer(),
+                  ),
+                  DateNavigator(
+                    provider: widget.provider,
+                    isDark: isDark,
+                  ),
+                  const SizedBox(height: 16),
+                  // Goal card
+                  GoalCard(
+                    provider: widget.provider,
+                    isDark: isDark,
+                    onTap: _showGoalManagerDialog,
+                    onCreateGoal: _showCreateGoalDialog,
+                    onCelebrate: () {
+                      widget.provider.clearGoal();
+                      setState(() {});
                     },
                   ),
-                ),
-              ],
+                  Expanded(
+                    child: LayoutBuilder(
+                      builder: (context, constraints) {
+                        return ChartWithCategories(
+                          expenseData: expenseData,
+                          isDark: isDark,
+                          centerLabel: centerLabel,
+                          centerValue: centerValue,
+                          centerColor: centerColor,
+                          constraints: constraints,
+                          provider: widget.provider,
+                          selectedCategoryId: _selectedCategoryId,
+                          onCategorySelected: _onChartCategorySelected,
+                          onCategoryLongPress: _showSetBudgetDialog,
+                          gridAnimController: _gridAnimController,
+                        );
+                      },
+                    ),
+                  ),
+                ],
+              ),
             ),
             // Action FABs (behind the sheet)
             ActionFabs(

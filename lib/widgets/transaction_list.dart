@@ -8,12 +8,23 @@ class TransactionListSheet extends StatefulWidget {
   final Function(TransactionItem) onTransactionTap;
   final String? filterCategoryId;
 
+  // Static reference to current state for accessing from outside
+  static _TransactionListSheetState? _currentState;
+
   const TransactionListSheet({
-    super.key, 
+    super.key,
     required this.provider,
     required this.onTransactionTap,
     this.filterCategoryId,
   });
+
+  // Static method to collapse the sheet from anywhere
+  static void collapseSheet() {
+    _currentState?._collapseSheet();
+  }
+
+  // Static getter to check if sheet is expanded
+  static bool get isExpanded => _currentState?._isExpanded ?? false;
 
   @override
   State<TransactionListSheet> createState() => _TransactionListSheetState();
@@ -25,28 +36,56 @@ class _TransactionListSheetState extends State<TransactionListSheet> {
   bool _isExpanded = false;
 
   @override
+  void initState() {
+    super.initState();
+    // Register this state for static access
+    TransactionListSheet._currentState = this;
+    // Listen to sheet position changes to sync _isExpanded state
+    _sheetController.addListener(_onSheetPositionChanged);
+  }
+
+  void _onSheetPositionChanged() {
+    // Update _isExpanded based on actual sheet position
+    final currentSize = _sheetController.size;
+    final shouldBeExpanded = currentSize > 0.4;
+    if (_isExpanded != shouldBeExpanded) {
+      setState(() {
+        _isExpanded = shouldBeExpanded;
+      });
+    }
+  }
+
+  @override
   void dispose() {
+    // Clear static reference
+    TransactionListSheet._currentState = null;
+    _sheetController.removeListener(_onSheetPositionChanged);
     _sheetController.dispose();
     super.dispose();
   }
 
   void _toggleSheet() {
-    if (_isExpanded) {
-      _sheetController.animateTo(
-        0.12,
-        duration: const Duration(milliseconds: 300),
-        curve: Curves.easeInOut,
-      );
+    // Use current actual position to determine direction
+    final currentSize = _sheetController.size;
+    if (currentSize > 0.3) {
+      // Currently expanded, collapse it
+      _collapseSheet();
     } else {
+      // Currently collapsed, expand it
       _sheetController.animateTo(
         0.75,
         duration: const Duration(milliseconds: 300),
         curve: Curves.easeInOut,
       );
     }
-    setState(() {
-      _isExpanded = !_isExpanded;
-    });
+  }
+
+  void _collapseSheet() {
+    _sheetController.animateTo(
+      0.12,
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeInOut,
+    );
   }
 
   @override

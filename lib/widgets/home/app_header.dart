@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../providers/wallet_provider.dart';
 import '../../screens/search_screen.dart';
 import '../common/icon_button_widget.dart';
+import '../transaction_list.dart';
 
 /// Application header with account selector and action buttons
 class AppHeader extends StatelessWidget {
@@ -30,22 +31,31 @@ class AppHeader extends StatelessWidget {
           const Spacer(),
           IconButtonWidget(
             icon: isDark ? Icons.light_mode : Icons.dark_mode,
-            onTap: () => provider.toggleTheme(),
+            onTap: () {
+              TransactionListSheet.collapseSheet();
+              provider.toggleTheme();
+            },
             isDark: isDark,
           ),
           const SizedBox(width: 10),
           IconButtonWidget(
             icon: Icons.search,
-            onTap: () => Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => SearchScreen(provider: provider)),
-            ),
+            onTap: () {
+              TransactionListSheet.collapseSheet();
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => SearchScreen(provider: provider)),
+              );
+            },
             isDark: isDark,
           ),
           const SizedBox(width: 10),
           IconButtonWidget(
             icon: Icons.menu,
-            onTap: onMenuTap ?? () {},
+            onTap: () {
+              TransactionListSheet.collapseSheet();
+              if (onMenuTap != null) onMenuTap!();
+            },
             isDark: isDark,
           ),
         ],
@@ -105,7 +115,10 @@ class AppHeader extends StatelessWidget {
               ),
             ),
           ],
-          onChanged: (val) => provider.selectAccount(val ?? 'all'),
+          onChanged: (val) {
+            TransactionListSheet.collapseSheet();
+            provider.selectAccount(val ?? 'all');
+          },
         ),
       ),
     );

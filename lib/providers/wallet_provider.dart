@@ -397,4 +397,313 @@ class WalletProvider extends ChangeNotifier {
       return catName.contains(lowerQuery) || note.contains(lowerQuery) || accName.contains(lowerQuery) || amount.contains(lowerQuery);
     }).toList();
   }
+
+  // --- BACKUP & RESTORE ---
+
+  /// Exports all data to a JSON string for backup
+  String exportBackupData() {
+    final backupData = {
+      'version': 1,
+      'exportedAt': DateTime.now().toIso8601String(),
+      'transactions': transactions.map((tx) => {
+        'id': tx.id,
+        'amount': tx.amount,
+        'date': tx.date.toIso8601String(),
+        'categoryId': tx.categoryId,
+        'accountId': tx.accountId,
+        'note': tx.note,
+      }).toList(),
+      'categories': categories.map((cat) => {
+        'id': cat.id,
+        'name': cat.name,
+        'iconCodePoint': cat.icon.codePoint,
+        'colorValue': cat.color.toARGB32(),
+        'type': cat.type == TransactionType.expense ? 'expense' : 'income',
+        'budget': cat.budget,
+      }).toList(),
+      'accounts': accounts.map((acc) => {
+        'id': acc.id,
+        'name': acc.name,
+        'iconCodePoint': acc.icon.codePoint,
+      }).toList(),
+      'settings': {
+        'isDark': _isDark,
+        'currencyCode': _currencyCode,
+        'currencySymbol': _currencySymbol,
+        'goalName': _goalName ?? '',
+        'goalTarget': _goalTargetAmount,
+        'goalSaved': _goalSavedAmount,
+      },
+    };
+    
+    // Convert to JSON string with indentation for readability
+    return _jsonEncode(backupData);
+  }
+
+  String _jsonEncode(Map<String, dynamic> data) {
+    final buffer = StringBuffer();
+    buffer.writeln('{');
+    _writeJsonObject(buffer, data, 1);
+    buffer.write('}');
+    return buffer.toString();
+  }
+
+  void _writeJsonObject(StringBuffer buffer, Map<String, dynamic> data, int indent) {
+    final entries = data.entries.toList();
+    for (var i = 0; i < entries.length; i++) {
+      final entry = entries[i];
+      final key = entry.key;
+      final value = entry.value;
+      final comma = i < entries.length - 1 ? ',' : '';
+      final spaces = '  ' * indent;
+      
+      if (value is Map<String, dynamic>) {
+        buffer.writeln('$spaces"$key": {');
+        _writeJsonObject(buffer, value, indent + 1);
+        buffer.writeln('$spaces}$comma');
+      } else if (value is List) {
+        buffer.writeln('$spaces"$key": [');
+        for (var j = 0; j < value.length; j++) {
+          final item = value[j];
+          final itemComma = j < value.length - 1 ? ',' : '';
+          if (item is Map<String, dynamic>) {
+            buffer.writeln('$spaces  {');
+            _writeJsonObject(buffer, item, indent + 2);
+            buffer.writeln('$spaces  }$itemComma');
+          } else {
+            buffer.writeln('$spaces  ${_jsonValue(item)}$itemComma');
+          }
+        }
+        buffer.writeln('$spaces]$comma');
+      } else {
+        buffer.writeln('$spaces"$key": ${_jsonValue(value)}$comma');
+      }
+    }
+  }
+
+  String _jsonValue(dynamic value) {
+    if (value == null) return 'null';
+    if (value is String) return '"${value.replaceAll('"', '\\"').replaceAll('\n', '\\n')}"';
+    if (value is bool) return value.toString();
+    if (value is num) return value.toString();
+    return '"$value"';
+  }
+
+  /// Imports data from a JSON backup string
+  Future<bool> importBackupData(String jsonString) async {
+    try {
+      final data = _parseJson(jsonString);
+      if (data == null) return false;
+
+      // Import transactions
+      final txList = data['transactions'] as List<dynamic>?;
+      if (txList != null) {
+        await _transactionsBox.clear();
+        for (var txData in txList) {
+          final tx = TransactionItem(
+            id: txData['id'] as String,
+            amount: (txData['amount'] as num).toDouble(),
+            date: DateTime.parse(txData['date'] as String),
+            categoryId: txData['categoryId'] as String,
+            accountId: txData['accountId'] as String,
+            note: txData['note'] as String?,
+          );
+          await _transactionsBox.put(tx.id, tx);
+        }
+      }
+
+      final catList = data['categories'] as List<dynamic>?;
+      if (catList != null) {
+        await _categoriesBox.clear();
+        for (var catData in catList) {
+          final cat = Category(
+            id: catData['id'] as String,
+            name: catData['name'] as String,
+            iconCodePoint: catData['iconCodePoint'] as int,
+            colorValue: catData['colorValue'] as int,
+            type: catData['type'] == 'expense' ? TransactionType.expense : TransactionType.income,
+            budget: (catData['budget'] as num?)?.toDouble() ?? 0,
+          );
+          await _categoriesBox.put(cat.id, cat);
+        }
+      }
+
+      // Import accounts
+      final accList = data['accounts'] as List<dynamic>?;
+      if (accList != null) {
+        await _accountsBox.clear();
+        for (var accData in accList) {
+          final acc = Account(
+            id: accData['id'] as String,
+            name: accData['name'] as String,
+            iconCodePoint: accData['iconCodePoint'] as int,
+          );
+          await _accountsBox.put(acc.id, acc);
+        }
+      }
+
+      // Import settings
+      final settings = data['settings'] as Map<String, dynamic>?;
+      if (settings != null) {
+        _isDark = settings['isDark'] as bool? ?? false;
+        _currencyCode = settings['currencyCode'] as String? ?? 'IDR';
+        _currencySymbol = settings['currencySymbol'] as String? ?? 'Rp';
+        final goalName = settings['goalName'] as String? ?? '';
+        _goalName = goalName.isEmpty ? null : goalName;
+        _goalTargetAmount = (settings['goalTarget'] as num?)?.toDouble() ?? 0;
+        _goalSavedAmount = (settings['goalSaved'] as num?)?.toDouble() ?? 0;
+
+        await _settingsBox.put('isDark', _isDark);
+        await _settingsBox.put('currencyCode', _currencyCode);
+        await _settingsBox.put('currencySymbol', _currencySymbol);
+        await _settingsBox.put('goalName', _goalName ?? '');
+        await _settingsBox.put('goalTarget', _goalTargetAmount);
+        await _settingsBox.put('goalSaved', _goalSavedAmount);
+      }
+
+      notifyListeners();
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  Map<String, dynamic>? _parseJson(String jsonString) {
+    try {
+      // Simple JSON parser for our backup format
+      final trimmed = jsonString.trim();
+      if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return null;
+      
+      // Use dart:convert for parsing
+      return _parseJsonValue(trimmed) as Map<String, dynamic>?;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  dynamic _parseJsonValue(String value) {
+    value = value.trim();
+    if (value.startsWith('{')) {
+      return _parseJsonObject(value);
+    } else if (value.startsWith('[')) {
+      return _parseJsonArray(value);
+    } else if (value.startsWith('"')) {
+      return value.substring(1, value.length - 1).replaceAll('\\n', '\n').replaceAll('\\"', '"');
+    } else if (value == 'null') {
+      return null;
+    } else if (value == 'true') {
+      return true;
+    } else if (value == 'false') {
+      return false;
+    } else {
+      return num.tryParse(value);
+    }
+  }
+
+  Map<String, dynamic> _parseJsonObject(String json) {
+    final result = <String, dynamic>{};
+    var content = json.substring(1, json.length - 1).trim();
+    
+    while (content.isNotEmpty) {
+      // Find key
+      final keyStart = content.indexOf('"') + 1;
+      final keyEnd = content.indexOf('"', keyStart);
+      final key = content.substring(keyStart, keyEnd);
+      
+      // Find colon
+      final colonIndex = content.indexOf(':', keyEnd);
+      content = content.substring(colonIndex + 1).trim();
+      
+      // Find value
+      String valueStr;
+      int nextPos;
+      
+      if (content.startsWith('{')) {
+        nextPos = _findMatchingBrace(content, '{', '}');
+        valueStr = content.substring(0, nextPos + 1);
+      } else if (content.startsWith('[')) {
+        nextPos = _findMatchingBrace(content, '[', ']');
+        valueStr = content.substring(0, nextPos + 1);
+      } else if (content.startsWith('"')) {
+        nextPos = _findStringEnd(content);
+        valueStr = content.substring(0, nextPos + 1);
+      } else {
+        final commaIndex = content.indexOf(',');
+        final braceIndex = content.indexOf('}');
+        if (commaIndex == -1 || (braceIndex != -1 && braceIndex < commaIndex)) {
+          nextPos = braceIndex == -1 ? content.length - 1 : braceIndex - 1;
+        } else {
+          nextPos = commaIndex - 1;
+        }
+        valueStr = content.substring(0, nextPos + 1).trim();
+      }
+      
+      result[key] = _parseJsonValue(valueStr);
+      
+      content = content.substring(valueStr.length).trim();
+      if (content.startsWith(',')) content = content.substring(1).trim();
+    }
+    
+    return result;
+  }
+
+  List<dynamic> _parseJsonArray(String json) {
+    final result = <dynamic>[];
+    var content = json.substring(1, json.length - 1).trim();
+    
+    while (content.isNotEmpty) {
+      String valueStr;
+      int nextPos;
+      
+      if (content.startsWith('{')) {
+        nextPos = _findMatchingBrace(content, '{', '}');
+        valueStr = content.substring(0, nextPos + 1);
+      } else if (content.startsWith('[')) {
+        nextPos = _findMatchingBrace(content, '[', ']');
+        valueStr = content.substring(0, nextPos + 1);
+      } else if (content.startsWith('"')) {
+        nextPos = _findStringEnd(content);
+        valueStr = content.substring(0, nextPos + 1);
+      } else {
+        final commaIndex = content.indexOf(',');
+        final bracketIndex = content.indexOf(']');
+        if (commaIndex == -1 || (bracketIndex != -1 && bracketIndex < commaIndex)) {
+          nextPos = bracketIndex == -1 ? content.length - 1 : bracketIndex - 1;
+        } else {
+          nextPos = commaIndex - 1;
+        }
+        valueStr = content.substring(0, nextPos + 1).trim();
+      }
+      
+      result.add(_parseJsonValue(valueStr));
+      
+      content = content.substring(valueStr.length).trim();
+      if (content.startsWith(',')) content = content.substring(1).trim();
+    }
+    
+    return result;
+  }
+
+  int _findMatchingBrace(String str, String open, String close) {
+    int count = 0;
+    bool inString = false;
+    for (var i = 0; i < str.length; i++) {
+      if (str[i] == '"' && (i == 0 || str[i - 1] != '\\')) {
+        inString = !inString;
+      }
+      if (!inString) {
+        if (str[i] == open) count++;
+        if (str[i] == close) count--;
+        if (count == 0) return i;
+      }
+    }
+    return str.length - 1;
+  }
+
+  int _findStringEnd(String str) {
+    for (var i = 1; i < str.length; i++) {
+      if (str[i] == '"' && str[i - 1] != '\\') return i;
+    }
+    return str.length - 1;
+  }
 }
