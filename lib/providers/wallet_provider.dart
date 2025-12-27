@@ -28,6 +28,21 @@ class WalletProvider extends ChangeNotifier {
   DateTime? get customStartDate => _customStartDate;
   DateTime? get customEndDate => _customEndDate;
 
+  // --- CURRENCY STATE ---
+  String _currencyCode = 'IDR';
+  String _currencySymbol = 'Rp';
+  
+  String get currencyCode => _currencyCode;
+  String get currencySymbol => _currencySymbol;
+  
+  void setCurrency(String code, String symbol) {
+    _currencyCode = code;
+    _currencySymbol = symbol;
+    _settingsBox.put('currencyCode', code);
+    _settingsBox.put('currencySymbol', symbol);
+    notifyListeners();
+  }
+
   // --- GOAL STATE ---
   String? _goalName; // null means no goal
   double _goalTargetAmount = 0;
@@ -178,6 +193,10 @@ class WalletProvider extends ChangeNotifier {
     _goalName = savedGoalName.isEmpty ? null : savedGoalName;
     _goalTargetAmount = _settingsBox.get('goalTarget', defaultValue: 0.0);
     _goalSavedAmount = _settingsBox.get('goalSaved', defaultValue: 0.0);
+
+    // Load currency settings
+    _currencyCode = _settingsBox.get('currencyCode', defaultValue: 'IDR');
+    _currencySymbol = _settingsBox.get('currencySymbol', defaultValue: 'Rp');
 
     // Initialize default data if empty
     if (_categoriesBox.isEmpty) {

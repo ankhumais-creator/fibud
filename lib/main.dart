@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'core/utils/currency_formatter.dart';
 import 'screens/home_screen.dart';
 import 'providers/wallet_provider.dart';
 import 'models/models.dart';
@@ -43,7 +44,17 @@ class _FiBudAppState extends State<FiBudApp> {
 
   Future<void> _initializeApp() async {
     await _walletProvider.init();
+    // Sync CurrencyFormatter with saved currency
+    CurrencyFormatter.setCurrency(
+      _walletProvider.currencyCode,
+      _walletProvider.currencySymbol,
+    );
     _walletProvider.addListener(() {
+      // Update CurrencyFormatter when provider changes
+      CurrencyFormatter.setCurrency(
+        _walletProvider.currencyCode,
+        _walletProvider.currencySymbol,
+      );
       setState(() {});
     });
     setState(() {

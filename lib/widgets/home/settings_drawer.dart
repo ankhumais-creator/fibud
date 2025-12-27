@@ -64,7 +64,7 @@ class SettingsDrawer extends StatelessWidget {
                     context,
                     icon: Icons.attach_money,
                     title: 'Mata Uang',
-                    subtitle: 'Rupiah (Rp)',
+                    subtitle: '${_getCurrencyName(provider.currencyCode)} (${provider.currencySymbol})',
                     color: const Color(0xFF00B894),
                     onTap: () => _showCurrencyDialog(context, cardColor, textColor),
                   ),
@@ -293,6 +293,17 @@ class SettingsDrawer extends StatelessWidget {
     }
   }
 
+  String _getCurrencyName(String code) {
+    switch (code) {
+      case 'IDR': return 'Rupiah';
+      case 'USD': return 'US Dollar';
+      case 'EUR': return 'Euro';
+      case 'SGD': return 'Singapore Dollar';
+      case 'MYR': return 'Malaysian Ringgit';
+      default: return code;
+    }
+  }
+
   void _showLoginDialog(BuildContext context, Color cardColor, Color textColor) {
     showDialog(
       context: context,
@@ -397,10 +408,11 @@ class SettingsDrawer extends StatelessWidget {
   }
 
   Widget _buildCurrencyOption(BuildContext ctx, Map<String, dynamic> currency, Color textColor) {
-    final isSelected = currency['selected'] as bool;
+    final isSelected = provider.currencyCode == currency['code'];
     return InkWell(
       onTap: () {
         Navigator.pop(ctx);
+        provider.setCurrency(currency['code'] as String, currency['symbol'] as String);
         ScaffoldMessenger.of(ctx).showSnackBar(
           SnackBar(content: Text('Mata uang diubah ke ${currency['name']}')),
         );
