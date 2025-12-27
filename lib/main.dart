@@ -1,12 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
+import 'package:intl/date_symbol_data_local.dart';
 import 'screens/home_screen.dart';
 import 'providers/wallet_provider.dart';
 import 'models/models.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialize intl for Indonesian locale
+  await initializeDateFormatting('id_ID', null);
   
   // Initialize Hive
   await Hive.initFlutter();

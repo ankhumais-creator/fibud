@@ -40,6 +40,11 @@ dependencies:
   hive: ^2.2.3
   hive_flutter: ^1.1.0
   path_provider: ^2.1.2
+  
+  # Excel Export
+  excel: ^4.0.6
+  open_file: ^3.5.10
+  intl: ^0.20.2
 
 dev_dependencies:
   flutter_test:

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import '../models/models.dart';
 import '../providers/wallet_provider.dart';
+import '../services/excel_service.dart';
 import '../widgets/donut_chart.dart';
 import '../widgets/transaction_list.dart';
 import 'manage_categories_screen.dart';
@@ -168,27 +169,60 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: const Text("BATAL", style: TextStyle(color: Colors.grey)),
                 ),
                 ElevatedButton.icon(
-                  icon: const Icon(Icons.download, size: 18),
-                  label: const Text("SALIN DATA"),
+                  icon: const Icon(Icons.table_chart, size: 18),
+                  label: const Text("EXPORT EXCEL"),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF00B894),
                     foregroundColor: Colors.white
                   ),
-                  onPressed: () {
-                    // Generate data berdasarkan tanggal yang dipilih
-                    final targetDate = DateTime(selectedYear, selectedMonth);
-                    final csvData = widget.provider.generateCSV(specificMonth: targetDate);
-                    
-                    Clipboard.setData(ClipboardData(text: csvData));
+                  onPressed: () async {
                     Navigator.pop(ctx);
                     
+                    // Show loading
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text("Data ${selectedMonth}/${selectedYear} berhasil disalin! Paste ke Excel."),
-                        backgroundColor: const Color(0xFF00B894),
+                      const SnackBar(
+                        content: Row(
+                          children: [
+                            SizedBox(
+                              width: 20, height: 20,
+                              child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white),
+                            ),
+                            SizedBox(width: 12),
+                            Text("Membuat file Excel..."),
+                          ],
+                        ),
+                        backgroundColor: Color(0xFF6C5CE7),
                         behavior: SnackBarBehavior.floating,
+                        duration: Duration(seconds: 2),
                       ),
                     );
+                    
+                    // Generate Excel file
+                    final targetDate = DateTime(selectedYear, selectedMonth);
+                    final filePath = await ExcelService.exportToExcel(
+                      provider: widget.provider,
+                      month: targetDate,
+                    );
+                    
+                    if (filePath != null) {
+                      ScaffoldMessenger.of(context).clearSnackBars();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(
+                          content: Text("File Excel berhasil dibuat & dibuka!"),
+                          backgroundColor: const Color(0xFF00B894),
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    } else {
+                      ScaffoldMessenger.of(context).clearSnackBars();
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text("Gagal membuat file Excel"),
+                          backgroundColor: Colors.redAccent,
+                          behavior: SnackBarBehavior.floating,
+                        ),
+                      );
+                    }
                   },
                 )
               ],
@@ -540,10 +574,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             final isSelected = _selectedCategoryId == cat.id;
             final index = activeCategories.indexOf(cat);
             
-            // Move to next segment - MUST add gap to match donut_chart.dart!
-            // donut_chart line 181+186: startAngle += sweepAngle + (gap - sweepAngle + fullSweep)
-            // When animation complete, this equals: sweepAngle + gap
-            currentAngle += sweepAngle + gap;
+            // Move to next segment - match donut_chart.dart (fullSweep only, no gap)
+            currentAngle += sweepAngle;
           
           return AnimatedBuilder(
             animation: _gridAnimController,

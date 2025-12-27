@@ -141,8 +141,14 @@ class _DonutChartPainter extends CustomPainter {
       final amount = entry.value;
       
       final category = categories.firstWhere((c) => c.id == catId);
-      // Terapkan animasi pada panjang arc
-      final sweepAngle = ((amount / total) * 2 * pi) * animationValue;
+      
+      // Full sweep (tanpa animasi) untuk positioning
+      final fullSweep = (amount / total) * 2 * pi;
+      // Animated sweep untuk panjang visual arc
+      final animatedSweep = fullSweep * animationValue;
+      
+      // Gap antar segment
+      const gap = 0.05;
       
       final isSelected = catId == selectedCategoryId;
       
@@ -150,44 +156,38 @@ class _DonutChartPainter extends CustomPainter {
         ..color = category.color
         ..style = PaintingStyle.stroke
         ..strokeWidth = isSelected ? selectedStrokeWidth : strokeWidth
-        ..strokeCap = StrokeCap.round; // Ujung bulat agar terlihat organik
+        ..strokeCap = StrokeCap.round;
 
       // Shadow glow effect untuk item terpilih
-      if (isSelected) {
+      if (isSelected && animatedSweep > gap) {
         final shadowPaint = Paint()
           ..color = category.color.withOpacity(0.3)
           ..style = PaintingStyle.stroke
           ..strokeWidth = selectedStrokeWidth + 10
           ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
         
-         canvas.drawArc(
+        canvas.drawArc(
           Rect.fromCircle(center: center, radius: radius),
-          startAngle,
-          sweepAngle,
+          startAngle + (gap / 2),
+          animatedSweep - gap,
           false,
           shadowPaint,
         );
       }
 
-      // Beri sedikit jarak antar segmen agar tidak menempel kaku
-      final gap = 0.05; // radian gap
-      
-      if (sweepAngle > gap) {
+      // Draw main arc
+      if (animatedSweep > gap) {
         canvas.drawArc(
           Rect.fromCircle(center: center, radius: radius),
-          startAngle + (gap/2), 
-          sweepAngle - gap,
+          startAngle + (gap / 2), 
+          animatedSweep - gap,
           false,
           sectionPaint,
         );
       }
 
-      startAngle += sweepAngle; // Gunakan sweepAngle asli untuk posisi start berikutnya? 
-      // Tidak, harus konsisten. 
-      // Logic animasi: Posisi start tetap, panjangnya yang tumbuh.
-      // Logic rotasi: Semua berputar.
-      // Di sini kita pakai logic: startAngle juga bergerak based on previous items full sweep
-       startAngle += (gap - sweepAngle + ((amount / total) * 2 * pi)); // Koreksi posisi
+      // Move to next segment position (gunakan fullSweep, bukan animated)
+      startAngle += fullSweep;
     }
   }
 
