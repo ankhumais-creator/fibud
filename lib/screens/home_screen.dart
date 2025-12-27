@@ -2498,7 +2498,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
   }
 
   List<_Particle> _generateParticles() {
-    final random = DateTime.now().millisecondsSinceEpoch;
+    final random = Random();
     final colors = [
       const Color(0xFFFFD700), // Gold
       const Color(0xFFFFA500), // Orange
@@ -2506,18 +2506,22 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
       const Color(0xFF00B894), // Green
       const Color(0xFF6C5CE7), // Purple
       const Color(0xFF74B9FF), // Blue
+      const Color(0xFFFF85C0), // Pink
+      const Color(0xFFFFEB3B), // Yellow
     ];
     
-    return List.generate(30, (index) {
-      final angle = (index * 12.0) * 3.14159 / 180;
-      final speed = 100.0 + (index % 5) * 30.0;
+    // Generate 80 particles for big fireworks
+    return List.generate(80, (index) {
+      final angle = (index * 4.5) * 3.14159 / 180; // More spread
+      final speed = 150.0 + random.nextDouble() * 250; // Higher speed
+      final randomFactor = 0.7 + random.nextDouble() * 0.6;
       return _Particle(
-        x: 0,
-        y: 0,
-        vx: cos(angle) * speed * (0.5 + (random % 100) / 200),
-        vy: sin(angle) * speed * (0.5 + (random % 100) / 200) - 50,
-        color: colors[index % colors.length],
-        size: 6.0 + (index % 4) * 2.0,
+        x: (random.nextDouble() - 0.5) * 40, // Random start position
+        y: (random.nextDouble() - 0.5) * 20,
+        vx: cos(angle) * speed * randomFactor,
+        vy: sin(angle) * speed * randomFactor - 100, // Shoot up more
+        color: colors[random.nextInt(colors.length)],
+        size: 4.0 + random.nextDouble() * 10.0, // Varied sizes
       );
     });
   }
@@ -2591,87 +2595,120 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
   Widget _buildCelebrationView() {
     final progress = _explodeAnimation?.value ?? 0.0;
     final fade = _fadeAnimation?.value ?? 1.0;
+    final screenSize = MediaQuery.of(context).size;
+    final centerX = screenSize.width / 2;
+    final centerY = screenSize.height * 0.3; // Explosion center near top
     
-    return Container(
-      margin: const EdgeInsets.symmetric(horizontal: 24),
-      height: 80,
-      child: Stack(
-        clipBehavior: Clip.none,
-        children: [
-          // Fading card
-          Opacity(
+    return Stack(
+      clipBehavior: Clip.none,
+      children: [
+        // Fullscreen overlay for particles
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                // Dark overlay that fades in
+                Positioned.fill(
+                  child: Container(
+                    color: Colors.black.withOpacity(progress * 0.3),
+                  ),
+                ),
+                // Particles spreading across the screen
+                ..._particles.map((particle) {
+                  final x = centerX + particle.x + particle.vx * progress * 2;
+                  final y = centerY + particle.y + particle.vy * progress * 2 + (200 * progress * progress); // Gravity
+                  return Positioned(
+                    left: x,
+                    top: y,
+                    child: Opacity(
+                      opacity: ((1.0 - progress * 0.8)).clamp(0.0, 1.0),
+                      child: Transform.rotate(
+                        angle: progress * 6.28 * (particle.size / 8),
+                        child: Container(
+                          width: particle.size * (1 + progress * 0.5),
+                          height: particle.size * (1 + progress * 0.5),
+                          decoration: BoxDecoration(
+                            color: particle.color,
+                            shape: particle.size > 10 ? BoxShape.rectangle : BoxShape.circle,
+                            borderRadius: particle.size > 10 ? BorderRadius.circular(2) : null,
+                            boxShadow: [
+                              BoxShadow(
+                                color: particle.color.withOpacity(0.7),
+                                blurRadius: 8 + (progress * 10),
+                                spreadRadius: progress * 4,
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ),
+                  );
+                }).toList(),
+              ],
+            ),
+          ),
+        ),
+        // The goal card placeholder with celebration text
+        Container(
+          margin: const EdgeInsets.symmetric(horizontal: 24),
+          child: Opacity(
             opacity: fade,
             child: Transform.scale(
-              scale: 1.0 + (progress * 0.3),
+              scale: 1.0 + (progress * 0.5),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
                     colors: [
-                      const Color(0xFFFFD700).withOpacity(0.8),
-                      const Color(0xFFFFA500).withOpacity(0.8),
+                      const Color(0xFFFFD700),
+                      const Color(0xFFFFA500),
+                      const Color(0xFFFF6B6B),
                     ],
                   ),
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFD700).withOpacity(0.5),
-                      blurRadius: 30 * progress,
-                      spreadRadius: 10 * progress,
+                      color: const Color(0xFFFFD700).withOpacity(0.6),
+                      blurRadius: 40 * progress,
+                      spreadRadius: 20 * progress,
                     ),
                   ],
                 ),
                 child: Center(
-                  child: Text(
-                    "🎉 Selamat! Target Tercapai! 🎉",
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      shadows: [
-                        Shadow(
-                          color: Colors.black.withOpacity(0.3),
-                          blurRadius: 4,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        "🎉🎊🏆🎊🎉",
+                        style: TextStyle(fontSize: 24 + (progress * 8)),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(
+                        "TARGET TERCAPAI!",
+                        style: TextStyle(
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          letterSpacing: 2,
+                          shadows: [
+                            Shadow(
+                              color: Colors.black.withOpacity(0.4),
+                              blurRadius: 6,
+                            ),
+                          ],
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
                 ),
               ),
             ),
           ),
-          // Particles
-          ..._particles.map((particle) {
-            final x = particle.x + particle.vx * progress;
-            final y = particle.y + particle.vy * progress + (100 * progress * progress); // Gravity
-            return Positioned(
-              left: MediaQuery.of(context).size.width / 2 - 24 + x,
-              top: 40 + y,
-              child: Opacity(
-                opacity: (1.0 - progress).clamp(0.0, 1.0),
-                child: Transform.rotate(
-                  angle: progress * 6.28 * (particle.size / 10),
-                  child: Container(
-                    width: particle.size,
-                    height: particle.size,
-                    decoration: BoxDecoration(
-                      color: particle.color,
-                      shape: particle.size > 8 ? BoxShape.rectangle : BoxShape.circle,
-                      borderRadius: particle.size > 8 ? BorderRadius.circular(2) : null,
-                      boxShadow: [
-                        BoxShadow(
-                          color: particle.color.withOpacity(0.5),
-                          blurRadius: 4,
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            );
-          }).toList(),
-        ],
-      ),
+        ),
+      ],
     );
   }
 
