@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
+import '../core/utils/currency_formatter.dart';
 import '../models/models.dart';
 import '../providers/wallet_provider.dart';
 
-class TransactionListSheet extends StatelessWidget {
+class TransactionListSheet extends StatefulWidget {
   final WalletProvider provider;
   final Function(TransactionItem) onTransactionTap;
   final String? filterCategoryId;
@@ -14,25 +15,61 @@ class TransactionListSheet extends StatelessWidget {
     this.filterCategoryId,
   });
 
-  String _formatCurrency(double amount) {
-    return "Rp ${amount.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}";
+  @override
+  State<TransactionListSheet> createState() => _TransactionListSheetState();
+}
+
+class _TransactionListSheetState extends State<TransactionListSheet> {
+  bool _sortByAmount = false;
+  final DraggableScrollableController _sheetController = DraggableScrollableController();
+  bool _isExpanded = false;
+
+  @override
+  void dispose() {
+    _sheetController.dispose();
+    super.dispose();
+  }
+
+  void _toggleSheet() {
+    if (_isExpanded) {
+      _sheetController.animateTo(
+        0.12,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    } else {
+      _sheetController.animateTo(
+        0.75,
+        duration: const Duration(milliseconds: 300),
+        curve: Curves.easeInOut,
+      );
+    }
+    setState(() {
+      _isExpanded = !_isExpanded;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    var txList = provider.monthlyTransactions;
+    var txList = widget.provider.filteredTransactions;
     
-    if (filterCategoryId != null) {
-      txList = txList.where((tx) => tx.categoryId == filterCategoryId).toList();
+    if (widget.filterCategoryId != null) {
+      txList = txList.where((tx) => tx.categoryId == widget.filterCategoryId).toList();
     }
 
     final sortedTransactions = List<TransactionItem>.from(txList);
-    sortedTransactions.sort((a, b) => b.date.compareTo(a.date));
+    
+    if (_sortByAmount) {
+      sortedTransactions.sort((a, b) => b.amount.compareTo(a.amount));
+    } else {
+      sortedTransactions.sort((a, b) => b.date.compareTo(a.date));
+    }
 
     return DraggableScrollableSheet(
-      initialChildSize: 0.1, 
-      minChildSize: 0.1,    
-      maxChildSize: 0.7,   
+      controller: _sheetController,
+      initialChildSize: 0.12, 
+      minChildSize: 0.12,    
+      maxChildSize: 0.75,   
       builder: (context, scrollController) {
         final cardColor = Theme.of(context).cardColor;
         final textColor = Theme.of(context).colorScheme.onSurface;
@@ -44,7 +81,7 @@ class TransactionListSheet extends StatelessWidget {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
             boxShadow: [
               BoxShadow(
-                color: isDark ? Colors.black38 : Colors.black12,
+                color: isDark ? Colors.black38 : Colors.black26,
                 blurRadius: 10,
                 offset: const Offset(0, -5),
               )
@@ -52,15 +89,106 @@ class TransactionListSheet extends StatelessWidget {
           ),
           child: Column(
             children: [
-              // Drag Handle
-              Center(
-                child: Container(
-                  margin: const EdgeInsets.symmetric(vertical: 12),
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.grey[600] : Colors.grey[300],
-                    borderRadius: BorderRadius.circular(2),
+              // Tappable Header Area
+              MouseRegion(
+                cursor: SystemMouseCursors.click,
+                child: GestureDetector(
+                  onTap: _toggleSheet,
+                  behavior: HitTestBehavior.opaque,
+                  child: Container(
+                    padding: const EdgeInsets.only(top: 12, bottom: 8, left: 16, right: 16),
+                    child: Column(
+                      children: [
+                        // Drag Handle
+                        Container(
+                          width: 40,
+                          height: 4,
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.grey[600] : Colors.grey[300],
+                            borderRadius: BorderRadius.circular(2),
+                          ),
+                        ),
+                        const SizedBox(height: 12),
+                        // Header with title and sorting
+                        Row(
+                          children: [
+                            Icon(
+                              _isExpanded ? Icons.keyboard_arrow_down : Icons.keyboard_arrow_up,
+                              size: 20,
+                              color: const Color(0xFF6C5CE7),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    'Riwayat Transaksi',
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: 15,
+                                      color: textColor,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${sortedTransactions.length} transaksi • ${widget.provider.dateFilterLabel}',
+                                    style: TextStyle(
+                                      fontSize: 11,
+                                      color: textColor.withValues(alpha: 0.5),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            // Sorting toggle button
+                            GestureDetector(
+                              onTap: () {
+                                setState(() {
+                                  _sortByAmount = !_sortByAmount;
+                                });
+                              },
+                              child: Container(
+                                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                                decoration: BoxDecoration(
+                                  color: _sortByAmount 
+                                    ? const Color(0xFF6C5CE7).withValues(alpha: 0.1)
+                                    : (isDark ? Colors.white10 : Colors.grey[100]),
+                                  borderRadius: BorderRadius.circular(20),
+                                  border: Border.all(
+                                    color: _sortByAmount 
+                                      ? const Color(0xFF6C5CE7)
+                                      : Colors.transparent,
+                                  ),
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Icon(
+                                      _sortByAmount ? Icons.sort : Icons.access_time,
+                                      size: 14,
+                                      color: _sortByAmount 
+                                        ? const Color(0xFF6C5CE7)
+                                        : textColor.withValues(alpha: 0.6),
+                                    ),
+                                    const SizedBox(width: 4),
+                                    Text(
+                                      _sortByAmount ? 'Terbesar' : 'Terbaru',
+                                      style: TextStyle(
+                                        fontSize: 11,
+                                        fontWeight: FontWeight.w600,
+                                        color: _sortByAmount 
+                                          ? const Color(0xFF6C5CE7)
+                                          : textColor.withValues(alpha: 0.6),
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
@@ -68,63 +196,80 @@ class TransactionListSheet extends StatelessWidget {
               // Transaction List
               Expanded(
                 child: sortedTransactions.isEmpty 
-                ? const Center(child: Text("Tidak ada transaksi", style: TextStyle(color: Colors.grey)))
+                ? Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Icon(Icons.receipt_long, size: 48, color: textColor.withValues(alpha: 0.2)),
+                        const SizedBox(height: 12),
+                        Text(
+                          "Tidak ada transaksi",
+                          style: TextStyle(color: textColor.withValues(alpha: 0.5)),
+                        ),
+                      ],
+                    ),
+                  )
                 : ListView.builder(
                     controller: scrollController,
+                    padding: const EdgeInsets.only(bottom: 20),
                     itemCount: sortedTransactions.length,
                     itemBuilder: (context, index) {
                       final tx = sortedTransactions[index];
-                      final cat = provider.getCategoryByIdOrNull(tx.categoryId);
+                      final cat = widget.provider.getCategoryByIdOrNull(tx.categoryId);
                       if (cat == null) return const SizedBox.shrink();
 
                       final isExpense = cat.type == TransactionType.expense;
-
-                      return Dismissible(
-                        key: Key(tx.id),
-                        direction: DismissDirection.endToStart,
-                        background: Container(
-                          color: Colors.red,
-                          alignment: Alignment.centerRight,
-                          padding: const EdgeInsets.only(right: 20),
-                          child: const Icon(Icons.delete, color: Colors.white),
-                        ),
-                        onDismissed: (direction) {
-                          provider.removeTransaction(tx.id);
-                          ScaffoldMessenger.of(context).showSnackBar(
-                            const SnackBar(content: Text("Transaksi dihapus"), duration: Duration(seconds: 1)),
-                          );
-                        },
-                        child: InkWell(
-                          onTap: () => onTransactionTap(tx),
-                          child: ListTile(
-                            leading: CircleAvatar(
-                              backgroundColor: cat.color.withValues(alpha: 0.1),
-                              child: Icon(cat.icon, color: cat.color, size: 20),
+                      
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 44,
+                              height: 44,
+                              decoration: BoxDecoration(
+                                color: cat.color.withValues(alpha: 0.15),
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              child: Icon(cat.icon, color: cat.color, size: 22),
                             ),
-                            title: Text(cat.name, style: TextStyle(fontWeight: FontWeight.w500, color: textColor)),
-                            subtitle: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                if (tx.note != null && tx.note!.isNotEmpty)
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
                                   Text(
-                                    tx.note!,
-                                    style: TextStyle(fontSize: 13, color: isDark ? Colors.grey[300] : Colors.black87, fontStyle: FontStyle.italic),
+                                    cat.name,
+                                    style: TextStyle(
+                                      fontWeight: FontWeight.w600,
+                                      fontSize: 14,
+                                      color: textColor,
+                                    ),
                                   ),
-                                Text(
-                                  "${tx.date.day} ${_monthName(tx.date.month)} • ${tx.date.hour}:${tx.date.minute.toString().padLeft(2, '0')}",
-                                  style: const TextStyle(fontSize: 11, color: Colors.grey),
-                                ),
-                              ],
+                                  const SizedBox(height: 2),
+                                  Text(
+                                    (tx.note == null || tx.note!.isEmpty)
+                                      ? _formatDate(tx.date)
+                                      : '${tx.note} • ${_formatDate(tx.date)}',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: textColor.withValues(alpha: 0.5),
+                                    ),
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                              ),
                             ),
-                            trailing: Text(
-                              "${isExpense ? '-' : '+'} ${_formatCurrency(tx.amount)}",
+                            Text(
+                              '${isExpense ? '-' : '+'}${CurrencyFormatter.format(tx.amount)}',
                               style: TextStyle(
-                                color: isExpense ? Colors.red : Colors.green,
+                                color: isExpense ? const Color(0xFFFF7675) : const Color(0xFF00B894),
                                 fontWeight: FontWeight.bold,
                                 fontSize: 14,
                               ),
                             ),
-                          ),
+                          ],
                         ),
                       );
                     },
@@ -136,6 +281,22 @@ class TransactionListSheet extends StatelessWidget {
       },
     );
   }
+
+  String _formatDate(DateTime date) {
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final yesterday = today.subtract(const Duration(days: 1));
+    final dateOnly = DateTime(date.year, date.month, date.day);
+    
+    if (dateOnly == today) {
+      return 'Hari ini';
+    } else if (dateOnly == yesterday) {
+      return 'Kemarin';
+    } else {
+      return '${date.day} ${_monthName(date.month)}';
+    }
+  }
+
   String _monthName(int month) {
     const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
     return months[month - 1];

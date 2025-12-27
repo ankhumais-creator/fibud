@@ -210,18 +210,18 @@ class _HomeScreenState extends State<HomeScreen>
                 ),
               ],
             ),
-            // TransactionListSheet
+            // Action FABs (behind the sheet)
+            ActionFabs(
+              provider: widget.provider,
+              onAddTransaction: (type) =>
+                  _showAddTransactionModal(context, type),
+            ),
+            // TransactionListSheet (on top)
             TransactionListSheet(
               provider: widget.provider,
               filterCategoryId: _selectedCategoryId,
               onTransactionTap: (item) =>
                   _showEditTransactionModal(context, item),
-            ),
-            // Action FABs
-            ActionFabs(
-              provider: widget.provider,
-              onAddTransaction: (type) =>
-                  _showAddTransactionModal(context, type),
             ),
           ],
         ),
