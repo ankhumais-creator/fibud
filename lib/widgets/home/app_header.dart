@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../../providers/wallet_provider.dart';
-import '../../screens/manage_categories_screen.dart';
 import '../../screens/search_screen.dart';
 import '../common/icon_button_widget.dart';
 
@@ -8,11 +7,13 @@ import '../common/icon_button_widget.dart';
 class AppHeader extends StatelessWidget {
   final WalletProvider provider;
   final VoidCallback onExportTap;
+  final VoidCallback? onMenuTap;
 
   const AppHeader({
     super.key,
     required this.provider,
     required this.onExportTap,
+    this.onMenuTap,
   });
 
   @override
@@ -43,8 +44,8 @@ class AppHeader extends StatelessWidget {
           ),
           const SizedBox(width: 10),
           IconButtonWidget(
-            icon: Icons.more_vert,
-            onTap: () => _showOptionsMenu(context, cardColor, iconColor),
+            icon: Icons.menu,
+            onTap: onMenuTap ?? () {},
             isDark: isDark,
           ),
         ],
@@ -106,38 +107,6 @@ class AppHeader extends StatelessWidget {
           ],
           onChanged: (val) => provider.selectAccount(val ?? 'all'),
         ),
-      ),
-    );
-  }
-
-  void _showOptionsMenu(BuildContext context, Color cardColor, Color iconColor) {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: cardColor,
-      builder: (ctx) => Wrap(
-        children: [
-          ListTile(
-            leading: Icon(Icons.category, color: iconColor),
-            title: Text("Kelola Kategori", style: TextStyle(color: iconColor)),
-            onTap: () {
-              Navigator.pop(ctx);
-              Navigator.push(
-                context,
-                MaterialPageRoute(
-                  builder: (_) => ManageCategoriesScreen(provider: provider),
-                ),
-              );
-            },
-          ),
-          ListTile(
-            leading: Icon(Icons.download, color: iconColor),
-            title: Text("Ekspor Data Excel (CSV)", style: TextStyle(color: iconColor)),
-            onTap: () {
-              Navigator.pop(ctx);
-              onExportTap();
-            },
-          ),
-        ],
       ),
     );
   }

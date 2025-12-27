@@ -5,7 +5,7 @@ import '../providers/wallet_provider.dart';
 class TransactionListSheet extends StatelessWidget {
   final WalletProvider provider;
   final Function(TransactionItem) onTransactionTap;
-  final String? filterCategoryId; // FILTER BARU
+  final String? filterCategoryId;
 
   const TransactionListSheet({
     super.key, 
@@ -20,19 +20,14 @@ class TransactionListSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // 1. Ambil data bulan ini
     var txList = provider.monthlyTransactions;
     
-    // 2. Filter jika ada kategori dipilih
     if (filterCategoryId != null) {
       txList = txList.where((tx) => tx.categoryId == filterCategoryId).toList();
     }
 
-    // 3. Urutkan
     final sortedTransactions = List<TransactionItem>.from(txList);
     sortedTransactions.sort((a, b) => b.date.compareTo(a.date));
-
-    // Judul Dinamis (disabled - tidak digunakan saat ini)\n    // String listTitle = \"Riwayat Bulan Ini\";\n    // if (filterCategoryId != null) {\n    //   final cat = provider.getCategoryByIdOrNull(filterCategoryId!);\n    //   if (cat != null) listTitle = \"Riwayat ${cat.name}\";\n    // }
 
     return DraggableScrollableSheet(
       initialChildSize: 0.1, 
@@ -57,6 +52,7 @@ class TransactionListSheet extends StatelessWidget {
           ),
           child: Column(
             children: [
+              // Drag Handle
               Center(
                 child: Container(
                   margin: const EdgeInsets.symmetric(vertical: 12),
@@ -69,6 +65,7 @@ class TransactionListSheet extends StatelessWidget {
                 ),
               ),
 
+              // Transaction List
               Expanded(
                 child: sortedTransactions.isEmpty 
                 ? const Center(child: Text("Tidak ada transaksi", style: TextStyle(color: Colors.grey)))
@@ -77,7 +74,6 @@ class TransactionListSheet extends StatelessWidget {
                     itemCount: sortedTransactions.length,
                     itemBuilder: (context, index) {
                       final tx = sortedTransactions[index];
-                      // Gunakan getCategoryByIdOrNull untuk safety
                       final cat = provider.getCategoryByIdOrNull(tx.categoryId);
                       if (cat == null) return const SizedBox.shrink();
 
@@ -140,7 +136,6 @@ class TransactionListSheet extends StatelessWidget {
       },
     );
   }
-
   String _monthName(int month) {
     const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
     return months[month - 1];

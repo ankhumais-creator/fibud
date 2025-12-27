@@ -12,6 +12,7 @@ import '../widgets/home/app_header.dart';
 import '../widgets/home/chart_with_categories.dart';
 import '../widgets/home/date_navigator.dart';
 import '../widgets/home/action_fabs.dart';
+import '../widgets/home/settings_drawer.dart';
 import '../widgets/transaction_list.dart';
 
 /// Main home screen of the FiBud app
@@ -28,6 +29,7 @@ class _HomeScreenState extends State<HomeScreen>
     with SingleTickerProviderStateMixin {
   String? _selectedCategoryId;
   late AnimationController _gridAnimController;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
 
   @override
   void initState() {
@@ -154,7 +156,12 @@ class _HomeScreenState extends State<HomeScreen>
     }
 
     return Scaffold(
+      key: _scaffoldKey,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      endDrawer: SettingsDrawer(
+        provider: widget.provider,
+        onExportTap: _showExportDialog,
+      ),
       body: SafeArea(
         bottom: false,
         child: Stack(
@@ -164,6 +171,7 @@ class _HomeScreenState extends State<HomeScreen>
                 AppHeader(
                   provider: widget.provider,
                   onExportTap: _showExportDialog,
+                  onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer(),
                 ),
                 DateNavigator(
                   provider: widget.provider,

@@ -42,6 +42,14 @@ class Account extends HiveObject {
   }
 
   IconData get icon => IconData(iconCodePoint, fontFamily: 'MaterialIcons');
+
+  Account copyWith({String? name, IconData? icon}) {
+    return Account(
+      id: id,
+      name: name ?? this.name,
+      iconCodePoint: icon?.codePoint ?? iconCodePoint,
+    );
+  }
 }
 
 @HiveType(typeId: 2)
@@ -147,9 +155,7 @@ List<Category> get defaultCategories => [
   Category.create(id: 'c6', name: 'Hiburan', icon: Icons.movie, color: Colors.pink, type: TransactionType.expense),
 ];
 
-// Data Dummy Akun - menggunakan factory constructor
+// Data Default Akun - menggunakan factory constructor
 List<Account> get defaultAccounts => [
-  Account.create(id: 'acc1', name: 'Tunai', icon: Icons.wallet),
-  Account.create(id: 'acc2', name: 'Bank BCA', icon: Icons.credit_card),
-  Account.create(id: 'acc3', name: 'Gopay', icon: Icons.phone_android),
+  Account.create(id: 'acc1', name: 'Dompet Utama', icon: Icons.wallet),
 ];

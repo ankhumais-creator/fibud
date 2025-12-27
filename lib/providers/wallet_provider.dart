@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import '../models/models.dart';
 
+// Enum for date filter mode
+enum DateFilterMode { monthly, weekly, custom }
+
 class WalletProvider extends ChangeNotifier {
   // --- HIVE BOXES ---
   late Box<TransactionItem> _transactionsBox;
@@ -15,6 +18,15 @@ class WalletProvider extends ChangeNotifier {
   // --- THEME STATE ---
   bool _isDark = false;
   bool get isDark => _isDark;
+
+  // --- DATE FILTER STATE ---
+  DateFilterMode _dateFilterMode = DateFilterMode.monthly;
+  DateTime? _customStartDate;
+  DateTime? _customEndDate;
+
+  DateFilterMode get dateFilterMode => _dateFilterMode;
+  DateTime? get customStartDate => _customStartDate;
+  DateTime? get customEndDate => _customEndDate;
 
   // --- GOAL STATE ---
   String? _goalName; // null means no goal
@@ -68,13 +80,61 @@ class WalletProvider extends ChangeNotifier {
   // Getter Monthly Transactions
   List<TransactionItem> get monthlyTransactions => filteredTransactions;
   
-  // Getter Filtered Transactions
+  // Getter Filtered Transactions based on current mode
   List<TransactionItem> get filteredTransactions {
     return transactions.where((tx) {
-      final sameMonth = _isSameMonth(tx.date);
+      final matchesDateFilter = _matchesDateFilter(tx.date);
       final sameAccount = _selectedAccountId == 'all' ? true : tx.accountId == _selectedAccountId;
-      return sameMonth && sameAccount;
+      return matchesDateFilter && sameAccount;
     }).toList();
+  }
+
+  bool _matchesDateFilter(DateTime date) {
+    switch (_dateFilterMode) {
+      case DateFilterMode.monthly:
+        return _isSameMonth(date);
+      case DateFilterMode.weekly:
+        return _isSameWeek(date);
+      case DateFilterMode.custom:
+        if (_customStartDate == null || _customEndDate == null) return _isSameMonth(date);
+        return date.isAfter(_customStartDate!.subtract(const Duration(days: 1))) &&
+               date.isBefore(_customEndDate!.add(const Duration(days: 1)));
+    }
+  }
+
+  bool _isSameWeek(DateTime date) {
+    final now = _selectedDate;
+    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
+    final endOfWeek = startOfWeek.add(const Duration(days: 6));
+    return date.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
+           date.isBefore(endOfWeek.add(const Duration(days: 1)));
+  }
+
+  // Set date filter mode
+  void setDateFilter(DateFilterMode mode, {DateTime? startDate, DateTime? endDate}) {
+    _dateFilterMode = mode;
+    if (mode == DateFilterMode.custom) {
+      _customStartDate = startDate;
+      _customEndDate = endDate;
+    }
+    notifyListeners();
+  }
+
+  // Get current filter label for UI
+  String get dateFilterLabel {
+    switch (_dateFilterMode) {
+      case DateFilterMode.monthly:
+        return selectedMonthName;
+      case DateFilterMode.weekly:
+        final startOfWeek = _selectedDate.subtract(Duration(days: _selectedDate.weekday - 1));
+        final endOfWeek = startOfWeek.add(const Duration(days: 6));
+        return "${startOfWeek.day}-${endOfWeek.day} ${_getMonthName(_selectedDate.month)}";
+      case DateFilterMode.custom:
+        if (_customStartDate != null && _customEndDate != null) {
+          return "${_customStartDate!.day}/${_customStartDate!.month} - ${_customEndDate!.day}/${_customEndDate!.month}";
+        }
+        return "Pilih Tanggal";
+    }
   }
 
   String get selectedMonthName {
@@ -282,6 +342,33 @@ class WalletProvider extends ChangeNotifier {
     final isInUse = transactions.any((tx) => tx.categoryId == id);
     if (isInUse) return false; 
     await _categoriesBox.delete(id);
+    notifyListeners();
+    return true;
+  }
+
+  // --- ACCOUNT CRUD ---
+
+  Future<void> addAccount(Account account) async {
+    await _accountsBox.put(account.id, account);
+    notifyListeners();
+  }
+
+  Future<void> updateAccount(Account account) async {
+    await _accountsBox.put(account.id, account);
+    notifyListeners();
+  }
+
+  Future<bool> deleteAccount(String id) async {
+    // Prevent deletion if only 1 account left
+    if (accounts.length <= 1) return false;
+    // Prevent deletion if account is in use
+    final isInUse = transactions.any((tx) => tx.accountId == id);
+    if (isInUse) return false;
+    await _accountsBox.delete(id);
+    // Reset selection if deleted account was selected
+    if (_selectedAccountId == id) {
+      _selectedAccountId = 'all';
+    }
     notifyListeners();
     return true;
   }

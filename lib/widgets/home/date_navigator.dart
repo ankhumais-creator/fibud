@@ -34,7 +34,7 @@ class DateNavigator extends StatelessWidget {
             onPressed: () => provider.changeMonth(-1),
           ),
           Text(
-            provider.selectedMonthName.toUpperCase(),
+            provider.dateFilterLabel.toUpperCase(),
             style: TextStyle(
               fontWeight: FontWeight.bold,
               fontSize: 13,
@@ -56,3 +56,4 @@ class DateNavigator extends StatelessWidget {
     );
   }
 }
+
