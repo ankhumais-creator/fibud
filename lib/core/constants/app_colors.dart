@@ -35,8 +35,10 @@ class AppColors {
   
   // Progress gradient colors
   static Color getProgressColor(double progress) {
-    if (progress >= 1.0) return goalGold;
-    return Color.lerp(error, success, progress) ?? success;
+    final clampedProgress = progress.clamp(0.0, 1.0);
+    if (clampedProgress >= 1.0) return goalGold;
+    if (clampedProgress <= 0.0) return error;
+    return Color.lerp(error, success, clampedProgress) ?? success;
   }
   
   static Color getProgressColorLight(double progress) {

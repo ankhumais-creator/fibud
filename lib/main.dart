@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
 import 'core/utils/currency_formatter.dart';
+import 'core/utils/error_handler.dart';
 import 'screens/home_screen.dart';
 import 'providers/wallet_provider.dart';
 import 'models/models.dart';
@@ -10,19 +11,25 @@ import 'models/models.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   
-  // Initialize intl for Indonesian locale
-  await initializeDateFormatting('id_ID', null);
+  // Initialize error handler
+  ErrorHandler.init();
   
-  // Initialize Hive
-  await Hive.initFlutter();
-  
-  // Register Hive Adapters
-  Hive.registerAdapter(TransactionTypeAdapter());
-  Hive.registerAdapter(AccountAdapter());
-  Hive.registerAdapter(CategoryAdapter());
-  Hive.registerAdapter(TransactionItemAdapter());
-  
-  runApp(const FiBudApp());
+  // Run app in guarded zone
+  ErrorHandler.runGuarded(() async {
+    // Initialize intl for Indonesian locale
+    await initializeDateFormatting('id_ID', null);
+    
+    // Initialize Hive
+    await Hive.initFlutter();
+    
+    // Register Hive Adapters
+    Hive.registerAdapter(TransactionTypeAdapter());
+    Hive.registerAdapter(AccountAdapter());
+    Hive.registerAdapter(CategoryAdapter());
+    Hive.registerAdapter(TransactionItemAdapter());
+    
+    runApp(const FiBudApp());
+  });
 }
 
 class FiBudApp extends StatefulWidget {
@@ -35,6 +42,7 @@ class FiBudApp extends StatefulWidget {
 class _FiBudAppState extends State<FiBudApp> {
   final WalletProvider _walletProvider = WalletProvider();
   bool _isLoading = true;
+  String? _initError;
 
   @override
   void initState() {
@@ -43,23 +51,30 @@ class _FiBudAppState extends State<FiBudApp> {
   }
 
   Future<void> _initializeApp() async {
-    await _walletProvider.init();
-    // Sync CurrencyFormatter with saved currency
-    CurrencyFormatter.setCurrency(
-      _walletProvider.currencyCode,
-      _walletProvider.currencySymbol,
-    );
-    _walletProvider.addListener(() {
-      // Update CurrencyFormatter when provider changes
+    try {
+      await _walletProvider.init();
+      // Sync CurrencyFormatter with saved currency
       CurrencyFormatter.setCurrency(
         _walletProvider.currencyCode,
         _walletProvider.currencySymbol,
       );
-      setState(() {});
-    });
-    setState(() {
-      _isLoading = false;
-    });
+      _walletProvider.addListener(() {
+        // Update CurrencyFormatter when provider changes
+        CurrencyFormatter.setCurrency(
+          _walletProvider.currencyCode,
+          _walletProvider.currencySymbol,
+        );
+        setState(() {});
+      });
+      setState(() {
+        _isLoading = false;
+      });
+    } catch (e) {
+      setState(() {
+        _isLoading = false;
+        _initError = e.toString();
+      });
+    }
   }
 
   @override
@@ -85,6 +100,52 @@ class _FiBudAppState extends State<FiBudApp> {
                   style: TextStyle(color: Colors.grey[600], fontSize: 14),
                 ),
               ],
+            ),
+          ),
+        ),
+      );
+    }
+
+    // Show error screen if initialization failed
+    if (_initError != null) {
+      return MaterialApp(
+        debugShowCheckedModeBanner: false,
+        home: Scaffold(
+          backgroundColor: const Color(0xFFF8F9FD),
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(32),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.error_outline, size: 64, color: Color(0xFFFF7675)),
+                  const SizedBox(height: 20),
+                  const Text(
+                    "Gagal Memuat Aplikasi",
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    _initError!,
+                    textAlign: TextAlign.center,
+                    style: TextStyle(color: Colors.grey[600]),
+                  ),
+                  const SizedBox(height: 24),
+                  ElevatedButton(
+                    onPressed: () {
+                      setState(() {
+                        _isLoading = true;
+                        _initError = null;
+                      });
+                      _initializeApp();
+                    },
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: const Color(0xFF6C5CE7),
+                    ),
+                    child: const Text('Coba Lagi', style: TextStyle(color: Colors.white)),
+                  ),
+                ],
+              ),
             ),
           ),
         ),
@@ -130,9 +191,8 @@ class _FiBudAppState extends State<FiBudApp> {
         useMaterial3: true,
         bottomSheetTheme: const BottomSheetThemeData(backgroundColor: Colors.transparent),
       ),
-
-      themeMode: _walletProvider.isDark ? ThemeMode.dark : ThemeMode.light,
       
+      themeMode: _walletProvider.isDark ? ThemeMode.dark : ThemeMode.light,
       home: HomeScreen(provider: _walletProvider),
     );
   }
