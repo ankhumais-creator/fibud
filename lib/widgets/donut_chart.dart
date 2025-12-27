@@ -158,13 +158,13 @@ class _DonutChartPainter extends CustomPainter {
         ..strokeWidth = isSelected ? selectedStrokeWidth : strokeWidth
         ..strokeCap = StrokeCap.round;
 
-      // Shadow glow effect untuk item terpilih
-      if (isSelected && animatedSweep > gap) {
+      // Shadow glow effect untuk semua segment berdasarkan warna kategori
+      if (animatedSweep > gap) {
         final shadowPaint = Paint()
-          ..color = category.color.withOpacity(0.3)
+          ..color = category.color.withOpacity(isSelected ? 0.5 : 0.25)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = selectedStrokeWidth + 10
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 8);
+          ..strokeWidth = (isSelected ? selectedStrokeWidth : strokeWidth) + 12
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, isSelected ? 10 : 6);
         
         canvas.drawArc(
           Rect.fromCircle(center: center, radius: radius),
