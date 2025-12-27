@@ -283,8 +283,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 _buildHeader(context),
                 _buildDateNavigator(isDark),
                 const SizedBox(height: 16),
+                // Goal card
                 _buildGoalCard(isDark),
-                const SizedBox(height: 10),
                 Expanded(
                   child: LayoutBuilder(
                     builder: (context, constraints) {
@@ -474,10 +474,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final availableWidth = constraints.maxWidth;
     final availableHeight = constraints.maxHeight;
     final centerX = availableWidth / 2;
-    final centerY = availableHeight / 2 - 20; // Offset up a bit
+    final centerY = availableHeight / 2 - 100; // Move chart closer to top
     
-    // Chart size
-    final chartSize = min(availableWidth * 0.5, availableHeight * 0.45);
+    // Chart size - make it wider
+    final chartSize = min(availableWidth * 0.65, availableHeight * 0.55);
     
     // Radius for category items (distance from center)
     final categoryRadius = chartSize / 2 + 65;
@@ -2448,59 +2448,63 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with SingleTickerPro
 
   @override
   Widget build(BuildContext context) {
-    return AnimatedBuilder(
-      animation: _glowAnimation,
-      builder: (context, child) {
-        final pulseValue = _glowAnimation.value;
-        
-        return GestureDetector(
-          onTap: widget.onTap,
-          child: Container(
-            margin: const EdgeInsets.symmetric(horizontal: 24),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  widget.isDark ? const Color(0xFF2D3436) : Colors.white,
-                  widget.isDark 
-                    ? Color.lerp(const Color(0xFF2D3436), const Color(0xFFFFD700), pulseValue * 0.2)!
-                    : Color.lerp(Colors.white, const Color(0xFFFFD700), pulseValue * 0.15)!,
+    // Use RepaintBoundary to isolate glow repaints
+    return RepaintBoundary(
+      child: AnimatedBuilder(
+        animation: _glowAnimation,
+        builder: (context, child) {
+          final pulseValue = _glowAnimation.value;
+          
+          return GestureDetector(
+            onTap: widget.onTap,
+            child: Container(
+              margin: const EdgeInsets.symmetric(horizontal: 24),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    widget.isDark ? const Color(0xFF2D3436) : Colors.white,
+                    widget.isDark 
+                      ? Color.lerp(const Color(0xFF2D3436), const Color(0xFFFFD700), pulseValue * 0.2)!
+                      : Color.lerp(Colors.white, const Color(0xFFFFD700), pulseValue * 0.15)!,
+                  ],
+                ),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Color.lerp(
+                    const Color(0xFFFFD700).withOpacity(0.4),
+                    const Color(0xFFFFD700),
+                    pulseValue,
+                  )!,
+                  width: 2, // Fixed width to prevent layout shift
+                ),
+                // Use fixed spreadRadius to prevent layout shifts
+                boxShadow: [
+                  BoxShadow(
+                    color: const Color(0xFFFFD700).withOpacity(0.3 + (pulseValue * 0.4)),
+                    blurRadius: 15 + (pulseValue * 20),
+                    spreadRadius: 0, // Fixed spread to prevent layout shift
+                    offset: const Offset(0, 4),
+                  ),
+                  BoxShadow(
+                    color: const Color(0xFFFFA500).withOpacity(0.2 + (pulseValue * 0.3)),
+                    blurRadius: 30 + (pulseValue * 15),
+                    spreadRadius: 0, // Fixed spread to prevent layout shift
+                  ),
+                  BoxShadow(
+                    color: const Color(0xFFFFE066).withOpacity(pulseValue * 0.3),
+                    blurRadius: 40,
+                    spreadRadius: 0, // Fixed spread to prevent layout shift
+                  ),
                 ],
               ),
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(
-                color: Color.lerp(
-                  const Color(0xFFFFD700).withOpacity(0.4),
-                  const Color(0xFFFFD700),
-                  pulseValue,
-                )!,
-                width: 2 + (pulseValue * 1),
-              ),
-              boxShadow: [
-                BoxShadow(
-                  color: const Color(0xFFFFD700).withOpacity(0.3 + (pulseValue * 0.4)),
-                  blurRadius: 15 + (pulseValue * 20),
-                  spreadRadius: pulseValue * 8,
-                  offset: const Offset(0, 4),
-                ),
-                BoxShadow(
-                  color: const Color(0xFFFFA500).withOpacity(0.2 + (pulseValue * 0.3)),
-                  blurRadius: 30 + (pulseValue * 15),
-                  spreadRadius: pulseValue * 5,
-                ),
-                BoxShadow(
-                  color: const Color(0xFFFFE066).withOpacity(pulseValue * 0.3),
-                  blurRadius: 40,
-                  spreadRadius: pulseValue * 3,
-                ),
-              ],
+              child: _buildContent(),
             ),
-            child: _buildContent(),
-          ),
-        );
-      },
+          );
+        },
+      ),
     );
   }
 
@@ -2517,31 +2521,28 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with SingleTickerPro
             AnimatedBuilder(
               animation: _glowAnimation,
               builder: (context, child) {
-                return Transform.scale(
-                  scale: 1.0 + (_glowAnimation.value * 0.1),
-                  child: Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      gradient: RadialGradient(
-                        colors: [
-                          goldColor.withOpacity(0.3 + (_glowAnimation.value * 0.2)),
-                          goldColor.withOpacity(0.1),
-                        ],
-                      ),
-                      shape: BoxShape.circle,
-                      boxShadow: [
-                        BoxShadow(
-                          color: goldColor.withOpacity(_glowAnimation.value * 0.5),
-                          blurRadius: 10,
-                          spreadRadius: _glowAnimation.value * 3,
-                        ),
+                return Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    gradient: RadialGradient(
+                      colors: [
+                        goldColor.withOpacity(0.3 + (_glowAnimation.value * 0.2)),
+                        goldColor.withOpacity(0.1),
                       ],
                     ),
-                    child: const Icon(
-                      Icons.emoji_events, 
-                      color: goldColor,
-                      size: 22
-                    ),
+                    shape: BoxShape.circle,
+                    boxShadow: [
+                      BoxShadow(
+                        color: goldColor.withOpacity(_glowAnimation.value * 0.5),
+                        blurRadius: 10,
+                        spreadRadius: 0, // Fixed to prevent layout shift
+                      ),
+                    ],
+                  ),
+                  child: const Icon(
+                    Icons.emoji_events, 
+                    color: goldColor,
+                    size: 22
                   ),
                 );
               },
@@ -2604,7 +2605,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with SingleTickerPro
                       BoxShadow(
                         color: goldColor.withOpacity(_glowAnimation.value * 0.4),
                         blurRadius: 8,
-                        spreadRadius: _glowAnimation.value * 2,
+                        spreadRadius: 0, // Fixed to prevent layout shift
                       ),
                     ],
                   ),
