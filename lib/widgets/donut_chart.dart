@@ -130,34 +130,26 @@ class _DonutChartPainter extends CustomPainter {
 
     if (total == 0) return;
 
-    double startAngle = -pi / 2;
+    // Gap antar segment
+    const gap = 0.05;
     
     // Urutkan data agar animasi terlihat rapi berurutan
     final sortedEntries = data.entries.toList()
       ..sort((a, b) => b.value.compareTo(a.value));
 
+    // PASS 1: Draw all shadows first
+    double startAngle = -pi / 2;
     for (var entry in sortedEntries) {
       final catId = entry.key;
       final amount = entry.value;
       
       final category = categories.firstWhere((c) => c.id == catId);
       
-      // Full sweep (tanpa animasi) untuk positioning
       final fullSweep = (amount / total) * 2 * pi;
-      // Animated sweep untuk panjang visual arc
       final animatedSweep = fullSweep * animationValue;
-      
-      // Gap antar segment
-      const gap = 0.05;
       
       final isSelected = catId == selectedCategoryId;
       
-      final sectionPaint = Paint()
-        ..color = category.color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = isSelected ? selectedStrokeWidth : strokeWidth
-        ..strokeCap = StrokeCap.round;
-
       // Shadow glow effect untuk semua segment berdasarkan warna kategori
       if (animatedSweep > gap) {
         final shadowPaint = Paint()
@@ -175,6 +167,28 @@ class _DonutChartPainter extends CustomPainter {
         );
       }
 
+      startAngle += fullSweep;
+    }
+
+    // PASS 2: Draw all arcs on top of shadows
+    startAngle = -pi / 2;
+    for (var entry in sortedEntries) {
+      final catId = entry.key;
+      final amount = entry.value;
+      
+      final category = categories.firstWhere((c) => c.id == catId);
+      
+      final fullSweep = (amount / total) * 2 * pi;
+      final animatedSweep = fullSweep * animationValue;
+      
+      final isSelected = catId == selectedCategoryId;
+      
+      final sectionPaint = Paint()
+        ..color = category.color
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = isSelected ? selectedStrokeWidth : strokeWidth
+        ..strokeCap = StrokeCap.butt; // Butt cap untuk menghindari overlap
+
       // Draw main arc
       if (animatedSweep > gap) {
         canvas.drawArc(
@@ -186,7 +200,6 @@ class _DonutChartPainter extends CustomPainter {
         );
       }
 
-      // Move to next segment position (gunakan fullSweep, bukan animated)
       startAngle += fullSweep;
     }
   }
