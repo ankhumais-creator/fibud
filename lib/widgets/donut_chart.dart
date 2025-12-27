@@ -118,8 +118,8 @@ class _DonutChartPainter extends CustomPainter {
     final radius = min(size.width / 2, size.height / 2);
     
     // Style yang lebih modern: Stroke lebih tebal, ujung rounded
-    final strokeWidth = 18.0;
-    final selectedStrokeWidth = 32.0; 
+    final strokeWidth = 40.0;
+    final selectedStrokeWidth = 48.0; 
 
     // Background track (sangat tipis dan subtle)
     final bgPaint = Paint()

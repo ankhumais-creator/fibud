@@ -476,8 +476,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     final centerX = availableWidth / 2;
     final centerY = availableHeight / 2 - 100; // Move chart closer to top
     
-    // Chart size - make it wider
-    final chartSize = min(availableWidth * 0.65, availableHeight * 0.55);
+    // Chart size
+    final chartSize = min(availableWidth * 0.50, availableHeight * 0.45);
     
     // Radius for category items (distance from center)
     final categoryRadius = chartSize / 2 + 65;
@@ -792,6 +792,10 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         goalSaved: goalSaved,
         progress: progress,
         onTap: _showGoalManagerDialog,
+        onCelebrate: () {
+          widget.provider.clearGoal();
+          setState(() {});
+        },
         formatCurrency: _formatCompactCurrency,
         buildShimmer: _buildShimmerEffect,
       );
@@ -2405,6 +2409,7 @@ class _GlowingGoalCard extends StatefulWidget {
   final double goalSaved;
   final double progress;
   final VoidCallback onTap;
+  final VoidCallback onCelebrate;
   final String Function(double) formatCurrency;
   final Widget Function(double, Color) buildShimmer;
 
@@ -2415,6 +2420,7 @@ class _GlowingGoalCard extends StatefulWidget {
     required this.goalSaved,
     required this.progress,
     required this.onTap,
+    required this.onCelebrate,
     required this.formatCurrency,
     required this.buildShimmer,
   });
@@ -2423,9 +2429,17 @@ class _GlowingGoalCard extends StatefulWidget {
   State<_GlowingGoalCard> createState() => _GlowingGoalCardState();
 }
 
-class _GlowingGoalCardState extends State<_GlowingGoalCard> with SingleTickerProviderStateMixin {
+class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderStateMixin {
   late AnimationController _glowController;
   late Animation<double> _glowAnimation;
+  
+  // Celebration animation controllers
+  AnimationController? _celebrationController;
+  Animation<double>? _explodeAnimation;
+  Animation<double>? _fadeAnimation;
+  
+  bool _isCelebrating = false;
+  List<_Particle> _particles = [];
 
   @override
   void initState() {
@@ -2443,11 +2457,77 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with SingleTickerPro
   @override
   void dispose() {
     _glowController.dispose();
+    _celebrationController?.dispose();
     super.dispose();
+  }
+
+  void _startCelebration() {
+    if (_isCelebrating) return;
+    
+    setState(() {
+      _isCelebrating = true;
+      _particles = _generateParticles();
+    });
+
+    _celebrationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1500),
+    );
+
+    _explodeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _celebrationController!,
+        curve: const Interval(0.0, 0.6, curve: Curves.easeOut),
+      ),
+    );
+
+    _fadeAnimation = Tween<double>(begin: 1.0, end: 0.0).animate(
+      CurvedAnimation(
+        parent: _celebrationController!,
+        curve: const Interval(0.4, 1.0, curve: Curves.easeIn),
+      ),
+    );
+
+    _celebrationController!.addListener(() {
+      setState(() {});
+    });
+
+    _celebrationController!.forward().then((_) {
+      widget.onCelebrate();
+    });
+  }
+
+  List<_Particle> _generateParticles() {
+    final random = DateTime.now().millisecondsSinceEpoch;
+    final colors = [
+      const Color(0xFFFFD700), // Gold
+      const Color(0xFFFFA500), // Orange
+      const Color(0xFFFF6B6B), // Red
+      const Color(0xFF00B894), // Green
+      const Color(0xFF6C5CE7), // Purple
+      const Color(0xFF74B9FF), // Blue
+    ];
+    
+    return List.generate(30, (index) {
+      final angle = (index * 12.0) * 3.14159 / 180;
+      final speed = 100.0 + (index % 5) * 30.0;
+      return _Particle(
+        x: 0,
+        y: 0,
+        vx: cos(angle) * speed * (0.5 + (random % 100) / 200),
+        vy: sin(angle) * speed * (0.5 + (random % 100) / 200) - 50,
+        color: colors[index % colors.length],
+        size: 6.0 + (index % 4) * 2.0,
+      );
+    });
   }
 
   @override
   Widget build(BuildContext context) {
+    if (_isCelebrating) {
+      return _buildCelebrationView();
+    }
+    
     // Use RepaintBoundary to isolate glow repaints
     return RepaintBoundary(
       child: AnimatedBuilder(
@@ -2456,7 +2536,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with SingleTickerPro
           final pulseValue = _glowAnimation.value;
           
           return GestureDetector(
-            onTap: widget.onTap,
+            onTap: _startCelebration,
             child: Container(
               margin: const EdgeInsets.symmetric(horizontal: 24),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -2504,6 +2584,93 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with SingleTickerPro
             ),
           );
         },
+      ),
+    );
+  }
+
+  Widget _buildCelebrationView() {
+    final progress = _explodeAnimation?.value ?? 0.0;
+    final fade = _fadeAnimation?.value ?? 1.0;
+    
+    return Container(
+      margin: const EdgeInsets.symmetric(horizontal: 24),
+      height: 80,
+      child: Stack(
+        clipBehavior: Clip.none,
+        children: [
+          // Fading card
+          Opacity(
+            opacity: fade,
+            child: Transform.scale(
+              scale: 1.0 + (progress * 0.3),
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    colors: [
+                      const Color(0xFFFFD700).withOpacity(0.8),
+                      const Color(0xFFFFA500).withOpacity(0.8),
+                    ],
+                  ),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [
+                    BoxShadow(
+                      color: const Color(0xFFFFD700).withOpacity(0.5),
+                      blurRadius: 30 * progress,
+                      spreadRadius: 10 * progress,
+                    ),
+                  ],
+                ),
+                child: Center(
+                  child: Text(
+                    "🎉 Selamat! Target Tercapai! 🎉",
+                    style: TextStyle(
+                      fontSize: 16,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      shadows: [
+                        Shadow(
+                          color: Colors.black.withOpacity(0.3),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+          // Particles
+          ..._particles.map((particle) {
+            final x = particle.x + particle.vx * progress;
+            final y = particle.y + particle.vy * progress + (100 * progress * progress); // Gravity
+            return Positioned(
+              left: MediaQuery.of(context).size.width / 2 - 24 + x,
+              top: 40 + y,
+              child: Opacity(
+                opacity: (1.0 - progress).clamp(0.0, 1.0),
+                child: Transform.rotate(
+                  angle: progress * 6.28 * (particle.size / 10),
+                  child: Container(
+                    width: particle.size,
+                    height: particle.size,
+                    decoration: BoxDecoration(
+                      color: particle.color,
+                      shape: particle.size > 8 ? BoxShape.rectangle : BoxShape.circle,
+                      borderRadius: particle.size > 8 ? BorderRadius.circular(2) : null,
+                      boxShadow: [
+                        BoxShadow(
+                          color: particle.color.withOpacity(0.5),
+                          blurRadius: 4,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ],
       ),
     );
   }
@@ -2718,4 +2885,23 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with SingleTickerPro
       ],
     );
   }
+}
+
+// Particle class for celebration animation
+class _Particle {
+  final double x;
+  final double y;
+  final double vx;
+  final double vy;
+  final Color color;
+  final double size;
+
+  _Particle({
+    required this.x,
+    required this.y,
+    required this.vx,
+    required this.vy,
+    required this.color,
+    required this.size,
+  });
 }
