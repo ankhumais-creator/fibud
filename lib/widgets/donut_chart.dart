@@ -123,7 +123,7 @@ class _DonutChartPainter extends CustomPainter {
 
     // Background track (sangat tipis dan subtle)
     final bgPaint = Paint()
-      ..color = Colors.grey.withOpacity(0.05)
+      ..color = Colors.grey.withValues(alpha: 0.05)
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth;
     canvas.drawCircle(center, radius, bgPaint);
@@ -153,7 +153,7 @@ class _DonutChartPainter extends CustomPainter {
       // Shadow glow effect untuk semua segment berdasarkan warna kategori
       if (animatedSweep > gap) {
         final shadowPaint = Paint()
-          ..color = category.color.withOpacity(isSelected ? 0.5 : 0.25)
+          ..color = category.color.withValues(alpha: isSelected ? 0.5 : 0.25)
           ..style = PaintingStyle.stroke
           ..strokeWidth = (isSelected ? selectedStrokeWidth : strokeWidth) + 12
           ..maskFilter = MaskFilter.blur(BlurStyle.normal, isSelected ? 10 : 6);

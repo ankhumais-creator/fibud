@@ -86,7 +86,7 @@ class Category extends HiveObject {
       id: id,
       name: name,
       iconCodePoint: icon.codePoint,
-      colorValue: color.value,
+      colorValue: color.toARGB32(),
       type: type,
       budget: budget,
     );
@@ -100,7 +100,7 @@ class Category extends HiveObject {
       id: id,
       name: name ?? this.name,
       iconCodePoint: icon?.codePoint ?? iconCodePoint,
-      colorValue: color?.value ?? colorValue,
+      colorValue: color?.toARGB32() ?? colorValue,
       type: type,
       budget: budget ?? this.budget,
     );

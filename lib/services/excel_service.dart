@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'package:excel/excel.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:open_file/open_file.dart';
@@ -47,14 +48,14 @@ class ExcelService {
       }
       
       // Get ALL transactions (debug)
-      print('DEBUG: Total transactions in provider: ${provider.transactions.length}');
+      // Debug logs removed for production
       
       // Get data for selected month
       final transactions = provider.transactions.where((tx) {
         return tx.date.year == month.year && tx.date.month == month.month;
       }).toList()..sort((a, b) => b.date.compareTo(a.date));
       
-      print('DEBUG: Transactions for ${month.month}/${month.year}: ${transactions.length}');
+
       
       final categories = provider.categories;
       final accounts = provider.accounts;
@@ -231,7 +232,7 @@ class ExcelService {
       
       return null;
     } catch (e) {
-      print('Excel export error: $e');
+      debugPrint('Excel export error: $e');
       return null;
     }
   }

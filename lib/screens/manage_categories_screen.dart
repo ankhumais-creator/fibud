@@ -64,10 +64,14 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
             ),
             onPressed: () async {
+              // Capture references before async operation
+              final messenger = ScaffoldMessenger.of(context);
+              final navigator = Navigator.of(ctx);
+              
               bool success = await widget.provider.deleteCategory(category.id);
-              Navigator.pop(ctx);
+              navigator.pop();
               if (!success) {
-                ScaffoldMessenger.of(context).showSnackBar(
+                messenger.showSnackBar(
                   const SnackBar(
                     content: Text("Gagal: Kategori ini sedang digunakan di transaksi!"),
                     backgroundColor: Colors.redAccent,
@@ -158,7 +162,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
             borderRadius: BorderRadius.circular(16),
             boxShadow: [
               BoxShadow(
-                color: Colors.black.withOpacity(isDark ? 0.2 : 0.05),
+                color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.05),
                 blurRadius: 10,
                 offset: const Offset(0, 4),
               )
@@ -169,7 +173,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
             leading: Container(
               padding: const EdgeInsets.all(10),
               decoration: BoxDecoration(
-                color: cat.color.withOpacity(0.1),
+                color: cat.color.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Icon(cat.icon, color: cat.color),
@@ -271,6 +275,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
       );
       await widget.provider.updateCategory(updatedCat);
     }
+    if (!mounted) return;
     Navigator.pop(context);
   }
 
@@ -440,7 +445,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
   Widget _buildLabel(String text, Color color) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8, left: 4),
-      child: Text(text, style: TextStyle(fontWeight: FontWeight.bold, color: color.withOpacity(0.7), fontSize: 12)),
+      child: Text(text, style: TextStyle(fontWeight: FontWeight.bold, color: color.withValues(alpha: 0.7), fontSize: 12)),
     );
   }
 }

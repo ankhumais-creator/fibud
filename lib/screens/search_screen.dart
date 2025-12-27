@@ -98,7 +98,7 @@ class _SearchScreenState extends State<SearchScreen> {
 
                     return ListTile(
                       leading: CircleAvatar(
-                        backgroundColor: cat.color.withOpacity(0.1),
+                        backgroundColor: cat.color.withValues(alpha: 0.1),
                         child: Icon(cat.icon, color: cat.color, size: 20),
                       ),
                       title: Text(cat.name, style: const TextStyle(fontWeight: FontWeight.bold)),

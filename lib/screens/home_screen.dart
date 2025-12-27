@@ -178,8 +178,11 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   onPressed: () async {
                     Navigator.pop(ctx);
                     
+                    // Capture messenger before async operation to avoid context issues
+                    final messenger = ScaffoldMessenger.of(context);
+                    
                     // Show loading
-                    ScaffoldMessenger.of(context).showSnackBar(
+                    messenger.showSnackBar(
                       const SnackBar(
                         content: Row(
                           children: [
@@ -205,8 +208,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                     );
                     
                     if (filePath != null) {
-                      ScaffoldMessenger.of(context).clearSnackBars();
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.clearSnackBars();
+                      messenger.showSnackBar(
                         SnackBar(
                           content: Text("File Excel berhasil dibuat & dibuka!"),
                           backgroundColor: const Color(0xFF00B894),
@@ -214,8 +217,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                         ),
                       );
                     } else {
-                      ScaffoldMessenger.of(context).clearSnackBars();
-                      ScaffoldMessenger.of(context).showSnackBar(
+                      messenger.clearSnackBars();
+                      messenger.showSnackBar(
                         const SnackBar(
                           content: Text("Gagal membuat file Excel"),
                           backgroundColor: Colors.redAccent,
@@ -353,7 +356,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               color: cardColor,
               borderRadius: BorderRadius.circular(16),
               boxShadow: [
-                BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))
+                BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 10, offset: const Offset(0, 4))
               ],
             ),
             child: DropdownButtonHideUnderline(
@@ -419,9 +422,9 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         decoration: BoxDecoration(
           color: Theme.of(context).cardColor,
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: isDark ? Colors.white12 : Colors.grey.withOpacity(0.1)),
+          border: Border.all(color: isDark ? Colors.white12 : Colors.grey.withValues(alpha: 0.1)),
         ),
-        child: Icon(icon, color: Theme.of(context).colorScheme.onSurface.withOpacity(0.7), size: 22),
+        child: Icon(icon, color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.7), size: 22),
       ),
     );
   }
@@ -557,7 +560,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           // Calculate start angle for each category
           // MUST match donut_chart.dart logic!
           double currentAngle = -pi / 2; // Start from top
-          const gap = 0.05; // Same gap as donut_chart.dart
+          // const gap = 0.05; // Same gap as donut_chart.dart (unused)
           
           return activeCategories.map((cat) {
             final amount = expenseData[cat.id] ?? 0;
@@ -614,19 +617,19 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               shape: BoxShape.circle,
                               boxShadow: [
                                 BoxShadow(
-                                  color: cat.color.withOpacity(isSelected ? 0.4 : 0.0),
+                                  color: cat.color.withValues(alpha: isSelected ? 0.4 : 0.0),
                                   blurRadius: 12,
                                   offset: const Offset(0, 4),
                                 ),
                                 if (!isSelected)
                                   BoxShadow(
-                                    color: Colors.black.withOpacity(isDark ? 0.3 : 0.08),
+                                    color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.08),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   ),
                               ],
                               border: isSelected ? null : Border.all(
-                                color: isDark ? Colors.white12 : Colors.grey.withOpacity(0.15),
+                                color: isDark ? Colors.white12 : Colors.grey.withValues(alpha: 0.15),
                               ),
                             ),
                             child: Icon(
@@ -659,82 +662,8 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
     );
   }
 
-  Widget _buildCategoryGrid(Map<String, double> expenseData, bool isDark) {
-    final categories = widget.provider.categories.where((c) => c.type == TransactionType.expense).toList();
-    
-    return GridView.builder(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 100),
-      itemCount: categories.length,
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 4,
-        mainAxisSpacing: 20,
-        crossAxisSpacing: 15,
-        childAspectRatio: 0.75,
-      ),
-      itemBuilder: (context, index) {
-        return AnimatedBuilder(
-          animation: _gridAnimController,
-          builder: (context, child) {
-            final double start = (index / categories.length) * 0.5;
-            final double end = (start + 0.4).clamp(0.0, 1.0);
-            final curve = CurvedAnimation(
-              parent: _gridAnimController,
-              curve: Interval(start, end, curve: Curves.easeOut),
-            );
-            // Clamp value untuk memastikan dalam range 0.0-1.0
-            final animValue = curve.value.clamp(0.0, 1.0);
-            return Transform.scale(
-              scale: animValue,
-              child: Opacity(opacity: animValue, child: child),
-            );
-          },
-          child: _buildCategoryItem(categories[index], expenseData, isDark),
-        );
-      },
-    );
-  }
-
-  Widget _buildCategoryItem(Category cat, Map<String, double> expenseData, bool isDark) {
-    final amount = expenseData[cat.id] ?? 0;
-    final total = widget.provider.totalExpense;
-    final percentage = total == 0 ? 0 : (amount / total * 100);
-    final isSelected = _selectedCategoryId == cat.id;
-    
-    final cardColor = Theme.of(context).cardColor;
-    final textColor = Theme.of(context).colorScheme.onSurface;
-
-    return GestureDetector(
-      onTap: () => amount > 0 ? _onChartCategorySelected(isSelected ? null : cat.id) : null,
-      onLongPress: () => _showSetBudgetDialog(context, cat),
-      child: Column(
-        children: [
-          Container(
-            height: 56,
-            width: 56,
-            decoration: BoxDecoration(
-              color: isSelected ? cat.color : cardColor,
-              borderRadius: BorderRadius.circular(18),
-              boxShadow: [
-                BoxShadow(
-                  color: cat.color.withOpacity(isSelected ? 0.4 : 0.0),
-                  blurRadius: 15,
-                  offset: const Offset(0, 8)
-                ),
-                if (!isSelected)
-                   BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))
-              ],
-              border: isSelected ? null : Border.all(color: isDark ? Colors.white12 : Colors.grey.withOpacity(0.1)),
-            ),
-            child: Icon(cat.icon, color: isSelected ? Colors.white : cat.color, size: 26),
-          ),
-          const SizedBox(height: 8),
-          Text(cat.name, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: textColor), overflow: TextOverflow.ellipsis),
-          if (amount > 0)
-            Text("${percentage.toStringAsFixed(0)}%", style: TextStyle(fontSize: 10, color: cat.color, fontWeight: FontWeight.bold)),
-        ],
-      ),
-    );
-  }
+  // Note: _buildCategoryGrid and _buildCategoryItem were removed as they are no longer used
+  // Categories are now rendered inline within _buildChartWithCategories
 
   Widget _buildAnimatedFab({required String label, required double amount, required Color color, required IconData icon, required VoidCallback onTap}) {
     final cardColor = Theme.of(context).cardColor;
@@ -747,7 +676,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
         decoration: BoxDecoration(
           color: cardColor,
           borderRadius: BorderRadius.circular(30),
-          boxShadow: [BoxShadow(color: color.withOpacity(0.2), blurRadius: 15, offset: const Offset(0, 8))],
+          boxShadow: [BoxShadow(color: color.withValues(alpha: 0.2), blurRadius: 15, offset: const Offset(0, 8))],
         ),
         child: Row(
           children: [
@@ -811,7 +740,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
+              color: Colors.black.withValues(alpha: isDark ? 0.3 : 0.05),
               blurRadius: 10,
               offset: const Offset(0, 4),
             ),
@@ -844,7 +773,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                   child: Container(
                     padding: const EdgeInsets.all(8),
                     decoration: BoxDecoration(
-                      color: iconColor.withOpacity(0.15),
+                      color: iconColor.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -898,7 +827,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 return Container(
                   padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                   decoration: BoxDecoration(
-                    color: progressColor.withOpacity(0.15),
+                    color: progressColor.withValues(alpha: 0.15),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -959,7 +888,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                               borderRadius: BorderRadius.circular(4),
                               boxShadow: [
                                 BoxShadow(
-                                  color: progressColor.withOpacity(0.5),
+                                  color: progressColor.withValues(alpha: 0.5),
                                   blurRadius: 8,
                                   offset: const Offset(0, 2),
                                 ),
@@ -1025,13 +954,13 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
           color: isDark ? const Color(0xFF2D3436) : Colors.white,
           borderRadius: BorderRadius.circular(16),
           border: Border.all(
-            color: isDark ? Colors.white12 : Colors.grey.withOpacity(0.2),
+            color: isDark ? Colors.white12 : Colors.grey.withValues(alpha: 0.2),
             width: 1.5,
             style: BorderStyle.solid,
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.2 : 0.04),
+              color: Colors.black.withValues(alpha: isDark ? 0.2 : 0.04),
               blurRadius: 8,
               offset: const Offset(0, 4),
             ),
@@ -1042,7 +971,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: const Color(0xFF6C5CE7).withOpacity(0.1),
+                color: const Color(0xFF6C5CE7).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -1111,7 +1040,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Container(
               padding: const EdgeInsets.all(8),
               decoration: BoxDecoration(
-                color: const Color(0xFF6C5CE7).withOpacity(0.15),
+                color: const Color(0xFF6C5CE7).withValues(alpha: 0.15),
                 shape: BoxShape.circle,
               ),
               child: const Icon(Icons.stars_rounded, color: Color(0xFF6C5CE7), size: 20),
@@ -1140,7 +1069,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
                 labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
                 filled: true,
-                fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
+                fillColor: isDark ? const Color(0xFF636E72).withValues(alpha: 0.3) : Colors.grey[100],
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 prefixIcon: Icon(Icons.flag_rounded, color: isDark ? Colors.grey[400] : Colors.grey),
               ),
@@ -1156,7 +1085,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
                 hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
                 labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
                 filled: true,
-                fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
+                fillColor: isDark ? const Color(0xFF636E72).withValues(alpha: 0.3) : Colors.grey[100],
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 prefixIcon: Icon(Icons.attach_money, color: isDark ? Colors.grey[400] : Colors.grey),
               ),
@@ -1165,7 +1094,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: isDark ? Colors.blue.withOpacity(0.1) : Colors.blue.withOpacity(0.05),
+                color: isDark ? Colors.blue.withValues(alpha: 0.1) : Colors.blue.withValues(alpha: 0.05),
                 borderRadius: BorderRadius.circular(10),
               ),
               child: Row(
@@ -1240,7 +1169,7 @@ class _HomeScreenState extends State<HomeScreen> with SingleTickerProviderStateM
               end: Alignment(shimmerPosition, 0),
               colors: [
                 Colors.transparent,
-                Colors.white.withOpacity(0.4),
+                Colors.white.withValues(alpha: 0.4),
                 Colors.transparent,
               ],
               stops: const [0.0, 0.5, 1.0],
@@ -1486,7 +1415,7 @@ class _GoalManagerSheetState extends State<_GoalManagerSheet> {
                 hintText: "Contoh: iPhone 16 Pro",
                 labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
                 filled: true,
-                fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
+                fillColor: isDark ? const Color(0xFF636E72).withValues(alpha: 0.3) : Colors.grey[100],
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 prefixIcon: Icon(Icons.stars, color: isDark ? Colors.grey[400] : Colors.grey),
               ),
@@ -1501,7 +1430,7 @@ class _GoalManagerSheetState extends State<_GoalManagerSheet> {
                 hintText: "Contoh: 25000000",
                 labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
                 filled: true,
-                fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
+                fillColor: isDark ? const Color(0xFF636E72).withValues(alpha: 0.3) : Colors.grey[100],
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
                 prefixIcon: Icon(Icons.attach_money, color: isDark ? Colors.grey[400] : Colors.grey),
               ),
@@ -1588,7 +1517,7 @@ class _GoalManagerSheetState extends State<_GoalManagerSheet> {
                   Container(
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
-                      color: progressColor.withOpacity(0.15),
+                      color: progressColor.withValues(alpha: 0.15),
                       shape: BoxShape.circle,
                     ),
                     child: Icon(
@@ -1636,9 +1565,9 @@ class _GoalManagerSheetState extends State<_GoalManagerSheet> {
               Container(
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey[100],
+                  color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey[100],
                   borderRadius: BorderRadius.circular(16),
-                  border: isComplete ? Border.all(color: const Color(0xFFFFD700).withOpacity(0.5), width: 2) : null,
+                  border: isComplete ? Border.all(color: const Color(0xFFFFD700).withValues(alpha: 0.5), width: 2) : null,
                 ),
                 child: _isEditing ? _buildEditForm(isDark) : _buildInfoDisplay(isDark, progressColor),
               ),
@@ -1666,7 +1595,7 @@ class _GoalManagerSheetState extends State<_GoalManagerSheet> {
                           hintText: "Masukkan jumlah...",
                           hintStyle: TextStyle(color: Colors.grey[500]),
                           filled: true,
-                          fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[200],
+                          fillColor: isDark ? const Color(0xFF636E72).withValues(alpha: 0.3) : Colors.grey[200],
                           border: OutlineInputBorder(
                             borderRadius: BorderRadius.circular(12),
                             borderSide: BorderSide.none,
@@ -1771,7 +1700,7 @@ class _GoalManagerSheetState extends State<_GoalManagerSheet> {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
               decoration: BoxDecoration(
-                color: progressColor.withOpacity(0.15),
+                color: progressColor.withValues(alpha: 0.15),
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
@@ -1825,7 +1754,7 @@ class _GoalManagerSheetState extends State<_GoalManagerSheet> {
             labelText: "Nama Target",
             labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
             filled: true,
-            fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.white,
+            fillColor: isDark ? const Color(0xFF636E72).withValues(alpha: 0.3) : Colors.white,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
           ),
         ),
@@ -1838,7 +1767,7 @@ class _GoalManagerSheetState extends State<_GoalManagerSheet> {
             labelText: "Target Jumlah (Rp)",
             labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
             filled: true,
-            fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.white,
+            fillColor: isDark ? const Color(0xFF636E72).withValues(alpha: 0.3) : Colors.white,
             border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
           ),
         ),
@@ -1913,8 +1842,11 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
   void _onKeypadTap(String value) {
     HapticFeedback.lightImpact(); 
     setState(() {
-      if (_inputAmount == '0') _inputAmount = value;
-      else if (_inputAmount.length < 12) _inputAmount += value;
+      if (_inputAmount == '0') {
+        _inputAmount = value;
+      } else if (_inputAmount.length < 12) {
+        _inputAmount += value;
+      }
     });
   }
 
@@ -2148,7 +2080,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                 style: ElevatedButton.styleFrom(
                   backgroundColor: _selectedCategoryId != null ? color : (isDark ? Colors.white10 : Colors.grey[300]),
                   elevation: _selectedCategoryId != null ? 8 : 0,
-                  shadowColor: color.withOpacity(0.4),
+                  shadowColor: color.withValues(alpha: 0.4),
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
                 ),
                 onPressed: _selectedCategoryId != null ? _submit : null,
@@ -2181,224 +2113,14 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
         onTap: onTap,
         borderRadius: BorderRadius.circular(30),
         child: Center(
-          child: Icon(icon, size: 24, color: textColor.withOpacity(0.7)),
+          child: Icon(icon, size: 24, color: textColor.withValues(alpha: 0.7)),
         ),
       ),
     );
   }
 
-  Widget _buildGoalCard(bool isDark) {
-    final goalName = widget.provider.goalName;
-    final goalTarget = widget.provider.goalTargetAmount;
-    final goalSaved = widget.provider.goalSavedAmount;
-    final progress = widget.provider.goalProgress;
-
-    return GestureDetector(
-      onTap: _showGoalManagerDialog,
-      child: Container(
-        margin: const EdgeInsets.symmetric(horizontal: 24),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(
-          color: isDark ? const Color(0xFF2D3436) : Colors.white,
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(isDark ? 0.3 : 0.05),
-              blurRadius: 10,
-              offset: const Offset(0, 4),
-            ),
-          ],
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Row(
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(8),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF6C5CE7).withOpacity(0.15),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(Icons.stars_rounded, color: Color(0xFF6C5CE7), size: 20),
-                ),
-                const SizedBox(width: 12),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      "TARGET BULAN INI",
-                      style: TextStyle(
-                        fontSize: 10,
-                        color: isDark ? Colors.grey[400] : Colors.grey[600],
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      goalName,
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: isDark ? Colors.white : const Color(0xFF2D3436),
-                      ),
-                    ),
-                  ],
-                ),
-                const Spacer(),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF00B894).withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Text(
-                    "${(progress * 100).toInt()}%",
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF00B894),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 12),
-            Stack(
-              children: [
-                Container(
-                  height: 6,
-                  decoration: BoxDecoration(
-                    color: isDark ? Colors.grey[700] : Colors.grey[200],
-                    borderRadius: BorderRadius.circular(3),
-                  ),
-                ),
-                FractionallySizedBox(
-                  widthFactor: progress,
-                  child: Container(
-                    height: 6,
-                    decoration: BoxDecoration(
-                      gradient: const LinearGradient(
-                        colors: [Color(0xFF6C5CE7), Color(0xFFa29bfe)],
-                      ),
-                      borderRadius: BorderRadius.circular(3),
-                      boxShadow: [
-                        BoxShadow(
-                          color: const Color(0xFF6C5CE7).withOpacity(0.4),
-                          blurRadius: 6,
-                          offset: const Offset(0, 2),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Text(
-                  "Terkumpul: ${_formatCompactCurrency(goalSaved)}",
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isDark ? Colors.grey[500] : Colors.grey[500],
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-                Text(
-                  "Target: ${_formatCompactCurrency(goalTarget)}",
-                  style: TextStyle(
-                    fontSize: 10,
-                    color: isDark ? Colors.grey[500] : Colors.grey[500],
-                    fontWeight: FontWeight.w500,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  String _formatCompactCurrency(double amount) {
-    if (amount >= 1000000) {
-      return "Rp ${(amount / 1000000).toStringAsFixed(1)}jt";
-    } else if (amount >= 1000) {
-      return "Rp ${(amount / 1000).toStringAsFixed(0)}rb";
-    }
-    return "Rp ${amount.toInt()}";
-  }
-
-  void _showGoalManagerDialog() {
-    final _amountController = TextEditingController();
-    showDialog(
-      context: context, 
-      builder: (context) {
-        final isDark = widget.provider.isDark;
-        return AlertDialog(
-          backgroundColor: isDark ? const Color(0xFF2D3436) : Colors.white,
-          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-          title: Text("Kelola Target", style: TextStyle(color: isDark ? Colors.white : Colors.black)),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text(
-                widget.provider.goalName, 
-                style: TextStyle(
-                  fontSize: 18, 
-                  fontWeight: FontWeight.bold,
-                  color: const Color(0xFF6C5CE7)
-                )
-              ),
-              const SizedBox(height: 10),
-              TextField(
-                controller: _amountController,
-                keyboardType: TextInputType.number,
-                style: TextStyle(color: isDark ? Colors.white : Colors.black),
-                decoration: InputDecoration(
-                  labelText: "Tambah Setoran (Rp)",
-                  labelStyle: TextStyle(color: isDark ? Colors.grey[400] : Colors.grey[600]),
-                  filled: true,
-                  fillColor: isDark ? const Color(0xFF636E72).withOpacity(0.3) : Colors.grey[100],
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                ),
-              ),
-              const SizedBox(height: 10),
-              Text(
-                "Masukkan angka positif untuk menambah, negatif untuk mengurangi.",
-                style: TextStyle(fontSize: 11, color: isDark ? Colors.grey[400] : Colors.grey[600]),
-                textAlign: TextAlign.center,
-              )
-            ],
-          ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(context),
-              child: const Text("Batal", style: TextStyle(color: Colors.grey)),
-            ),
-            ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: const Color(0xFF6C5CE7),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-              ),
-              onPressed: () {
-                final amount = double.tryParse(_amountController.text) ?? 0;
-                if (amount != 0) {
-                  final currentSaved = widget.provider.goalSavedAmount;
-                  widget.provider.updateGoal(saved: currentSaved + amount);
-                  Navigator.pop(context);
-                }
-              },
-              child: const Text("SIMPAN", style: TextStyle(color: Colors.white)),
-            )
-          ],
-        );
-      }
-    );
-  }
+  // Note: _buildGoalCard was removed as it was an unused duplicate
+  // Note: _formatCompactCurrency and _showGoalManagerDialog were also removed as unused duplicates
 }
 
 // Glowing Goal Card Widget for 100% completion celebration
@@ -2558,7 +2280,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(
                   color: Color.lerp(
-                    const Color(0xFFFFD700).withOpacity(0.4),
+                    const Color(0xFFFFD700).withValues(alpha: 0.4),
                     const Color(0xFFFFD700),
                     pulseValue,
                   )!,
@@ -2567,18 +2289,18 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                 // Use fixed spreadRadius to prevent layout shifts
                 boxShadow: [
                   BoxShadow(
-                    color: const Color(0xFFFFD700).withOpacity(0.3 + (pulseValue * 0.4)),
+                    color: const Color(0xFFFFD700).withValues(alpha: 0.3 + (pulseValue * 0.4)),
                     blurRadius: 15 + (pulseValue * 20),
                     spreadRadius: 0, // Fixed spread to prevent layout shift
                     offset: const Offset(0, 4),
                   ),
                   BoxShadow(
-                    color: const Color(0xFFFFA500).withOpacity(0.2 + (pulseValue * 0.3)),
+                    color: const Color(0xFFFFA500).withValues(alpha: 0.2 + (pulseValue * 0.3)),
                     blurRadius: 30 + (pulseValue * 15),
                     spreadRadius: 0, // Fixed spread to prevent layout shift
                   ),
                   BoxShadow(
-                    color: const Color(0xFFFFE066).withOpacity(pulseValue * 0.3),
+                    color: const Color(0xFFFFE066).withValues(alpha: pulseValue * 0.3),
                     blurRadius: 40,
                     spreadRadius: 0, // Fixed spread to prevent layout shift
                   ),
@@ -2611,7 +2333,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                 // Dark overlay that fades in
                 Positioned.fill(
                   child: Container(
-                    color: Colors.black.withOpacity(progress * 0.3),
+                    color: Colors.black.withValues(alpha: progress * 0.3),
                   ),
                 ),
                 // Particles spreading across the screen
@@ -2634,7 +2356,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                             borderRadius: particle.size > 10 ? BorderRadius.circular(2) : null,
                             boxShadow: [
                               BoxShadow(
-                                color: particle.color.withOpacity(0.7),
+                                color: particle.color.withValues(alpha: 0.7),
                                 blurRadius: 8 + (progress * 10),
                                 spreadRadius: progress * 4,
                               ),
@@ -2644,7 +2366,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                       ),
                     ),
                   );
-                }).toList(),
+                }),
               ],
             ),
           ),
@@ -2671,7 +2393,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                   borderRadius: BorderRadius.circular(16),
                   boxShadow: [
                     BoxShadow(
-                      color: const Color(0xFFFFD700).withOpacity(0.6),
+                      color: const Color(0xFFFFD700).withValues(alpha: 0.6),
                       blurRadius: 40 * progress,
                       spreadRadius: 20 * progress,
                     ),
@@ -2695,7 +2417,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                           letterSpacing: 2,
                           shadows: [
                             Shadow(
-                              color: Colors.black.withOpacity(0.4),
+                              color: Colors.black.withValues(alpha: 0.4),
                               blurRadius: 6,
                             ),
                           ],
@@ -2730,14 +2452,14 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                   decoration: BoxDecoration(
                     gradient: RadialGradient(
                       colors: [
-                        goldColor.withOpacity(0.3 + (_glowAnimation.value * 0.2)),
-                        goldColor.withOpacity(0.1),
+                        goldColor.withValues(alpha: 0.3 + (_glowAnimation.value * 0.2)),
+                        goldColor.withValues(alpha: 0.1),
                       ],
                     ),
                     shape: BoxShape.circle,
                     boxShadow: [
                       BoxShadow(
-                        color: goldColor.withOpacity(_glowAnimation.value * 0.5),
+                        color: goldColor.withValues(alpha: _glowAnimation.value * 0.5),
                         blurRadius: 10,
                         spreadRadius: 0, // Fixed to prevent layout shift
                       ),
@@ -2767,7 +2489,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                         letterSpacing: 0.5,
                         shadows: [
                           Shadow(
-                            color: goldColor.withOpacity(_glowAnimation.value * 0.5),
+                            color: goldColor.withValues(alpha: _glowAnimation.value * 0.5),
                             blurRadius: 8,
                           ),
                         ],
@@ -2796,18 +2518,18 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        goldColor.withOpacity(0.2 + (_glowAnimation.value * 0.15)),
-                        orangeColor.withOpacity(0.2 + (_glowAnimation.value * 0.1)),
+                        goldColor.withValues(alpha: 0.2 + (_glowAnimation.value * 0.15)),
+                        orangeColor.withValues(alpha: 0.2 + (_glowAnimation.value * 0.1)),
                       ],
                     ),
                     borderRadius: BorderRadius.circular(10),
                     border: Border.all(
-                      color: goldColor.withOpacity(0.5 + (_glowAnimation.value * 0.5)),
+                      color: goldColor.withValues(alpha: 0.5 + (_glowAnimation.value * 0.5)),
                       width: 1,
                     ),
                     boxShadow: [
                       BoxShadow(
-                        color: goldColor.withOpacity(_glowAnimation.value * 0.4),
+                        color: goldColor.withValues(alpha: _glowAnimation.value * 0.4),
                         blurRadius: 8,
                         spreadRadius: 0, // Fixed to prevent layout shift
                       ),
@@ -2821,7 +2543,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                       color: goldColor,
                       shadows: [
                         Shadow(
-                          color: goldColor.withOpacity(_glowAnimation.value * 0.6),
+                          color: goldColor.withValues(alpha: _glowAnimation.value * 0.6),
                           blurRadius: 6,
                         ),
                       ],
@@ -2859,7 +2581,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                     borderRadius: BorderRadius.circular(4),
                     boxShadow: [
                       BoxShadow(
-                        color: goldColor.withOpacity(0.5 + (_glowAnimation.value * 0.3)),
+                        color: goldColor.withValues(alpha: 0.5 + (_glowAnimation.value * 0.3)),
                         blurRadius: 8 + (_glowAnimation.value * 8),
                         offset: const Offset(0, 2),
                       ),
@@ -2883,7 +2605,7 @@ class _GlowingGoalCardState extends State<_GlowingGoalCard> with TickerProviderS
                       end: Alignment(shimmerPos, 0),
                       colors: [
                         Colors.transparent,
-                        Colors.white.withOpacity(0.6),
+                        Colors.white.withValues(alpha: 0.6),
                         Colors.transparent,
                       ],
                       stops: const [0.0, 0.5, 1.0],

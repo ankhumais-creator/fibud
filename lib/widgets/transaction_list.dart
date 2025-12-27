@@ -32,12 +32,7 @@ class TransactionListSheet extends StatelessWidget {
     final sortedTransactions = List<TransactionItem>.from(txList);
     sortedTransactions.sort((a, b) => b.date.compareTo(a.date));
 
-    // Judul Dinamis
-    String listTitle = "Riwayat Bulan Ini";
-    if (filterCategoryId != null) {
-      final cat = provider.getCategoryByIdOrNull(filterCategoryId!);
-      if (cat != null) listTitle = "Riwayat ${cat.name}";
-    }
+    // Judul Dinamis (disabled - tidak digunakan saat ini)\n    // String listTitle = \"Riwayat Bulan Ini\";\n    // if (filterCategoryId != null) {\n    //   final cat = provider.getCategoryByIdOrNull(filterCategoryId!);\n    //   if (cat != null) listTitle = \"Riwayat ${cat.name}\";\n    // }
 
     return DraggableScrollableSheet(
       initialChildSize: 0.1, 
@@ -107,7 +102,7 @@ class TransactionListSheet extends StatelessWidget {
                           onTap: () => onTransactionTap(tx),
                           child: ListTile(
                             leading: CircleAvatar(
-                              backgroundColor: cat.color.withOpacity(0.1),
+                              backgroundColor: cat.color.withValues(alpha: 0.1),
                               child: Icon(cat.icon, color: cat.color, size: 20),
                             ),
                             title: Text(cat.name, style: TextStyle(fontWeight: FontWeight.w500, color: textColor)),

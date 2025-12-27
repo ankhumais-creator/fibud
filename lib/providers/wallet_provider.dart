@@ -78,7 +78,7 @@ class WalletProvider extends ChangeNotifier {
   }
 
   String get selectedMonthName {
-    return _getMonthName(_selectedDate.month) + " ${_selectedDate.year}";
+    return "${_getMonthName(_selectedDate.month)} ${_selectedDate.year}";
   }
 
   String _getMonthName(int month) {
