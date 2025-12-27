@@ -1,4 +1,4 @@
-package com.example.monefy_app
+package com.example.fibud
 
 import io.flutter.embedding.android.FlutterActivity
 

@@ -1,10 +1,10 @@
-# monefy_app
+# FiBud
 
-A new Flutter project.
+FiBud - Financial Budget Manager
 
 ## Getting Started
 
-This project is a starting point for a Flutter application.
+This project is a Flutter application for managing your personal finances.
 
 A few resources to get you started if this is your first Flutter project:
 

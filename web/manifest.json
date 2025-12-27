@@ -1,11 +1,11 @@
 {
-    "name": "monefy_app",
-    "short_name": "monefy_app",
+    "name": "FiBud",
+    "short_name": "FiBud",
     "start_url": ".",
     "display": "standalone",
     "background_color": "#0175C2",
     "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "description": "FiBud - Financial Budget Manager",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [

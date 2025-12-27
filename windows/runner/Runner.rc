@@ -90,12 +90,12 @@ BEGIN
         BLOCK "040904e4"
         BEGIN
             VALUE "CompanyName", "com.example" "\0"
-            VALUE "FileDescription", "monefy_app" "\0"
+            VALUE "FileDescription", "FiBud" "\0"
             VALUE "FileVersion", VERSION_AS_STRING "\0"
-            VALUE "InternalName", "monefy_app" "\0"
+            VALUE "InternalName", "fibud" "\0"
             VALUE "LegalCopyright", "Copyright (C) 2025 com.example. All rights reserved." "\0"
-            VALUE "OriginalFilename", "monefy_app.exe" "\0"
-            VALUE "ProductName", "monefy_app" "\0"
+            VALUE "OriginalFilename", "fibud.exe" "\0"
+            VALUE "ProductName", "FiBud" "\0"
             VALUE "ProductVersion", VERSION_AS_STRING "\0"
         END
     END

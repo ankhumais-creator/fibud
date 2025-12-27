@@ -21,17 +21,17 @@ void main() async {
   Hive.registerAdapter(CategoryAdapter());
   Hive.registerAdapter(TransactionItemAdapter());
   
-  runApp(const MonefyApp());
+  runApp(const FiBudApp());
 }
 
-class MonefyApp extends StatefulWidget {
-  const MonefyApp({super.key});
+class FiBudApp extends StatefulWidget {
+  const FiBudApp({super.key});
 
   @override
-  State<MonefyApp> createState() => _MonefyAppState();
+  State<FiBudApp> createState() => _FiBudAppState();
 }
 
-class _MonefyAppState extends State<MonefyApp> {
+class _FiBudAppState extends State<FiBudApp> {
   final WalletProvider _walletProvider = WalletProvider();
   bool _isLoading = true;
 
@@ -82,7 +82,7 @@ class _MonefyAppState extends State<MonefyApp> {
 
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Monefy Premium',
+      title: 'FiBud',
       
       // --- LIGHT THEME ---
       theme: ThemeData(
