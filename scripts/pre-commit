@@ -1,0 +1,28 @@
+#!/bin/sh
+# Pre-commit hook for Flutter projects
+# This script runs before every commit to ensure code quality
+#
+# INSTALLATION:
+# Copy this file to .git/hooks/pre-commit
+# Or run: cp scripts/pre-commit .git/hooks/pre-commit && chmod +x .git/hooks/pre-commit
+
+echo "🔍 Running pre-commit checks..."
+
+# 1. Check for flutter analyze
+echo "📊 Running flutter analyze..."
+flutter analyze --fatal-infos
+if [ $? -ne 0 ]; then
+    echo "❌ flutter analyze failed. Please fix issues before committing."
+    exit 1
+fi
+
+# 2. Check code formatting
+echo "📐 Checking code formatting..."
+dart format --set-exit-if-changed lib/
+if [ $? -ne 0 ]; then
+    echo "❌ Code is not properly formatted. Run 'dart format lib/' to fix."
+    exit 1
+fi
+
+echo "✅ All pre-commit checks passed!"
+exit 0

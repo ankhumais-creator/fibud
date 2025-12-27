@@ -1,0 +1,44 @@
+# Lefthook - Git hooks manager for Flutter
+# Install: dart pub global activate lefthook
+# Setup: lefthook install
+
+pre-commit:
+  parallel: true
+  commands:
+    analyze:
+      glob: "*.dart"
+      run: flutter analyze --fatal-infos
+      stage_fixed: true
+      
+    format:
+      glob: "*.dart"
+      run: dart format --set-exit-if-changed {staged_files}
+      stage_fixed: true
+
+    test:
+      glob: "*.dart"
+      run: flutter test --no-pub
+      skip:
+        - merge
+        - rebase
+
+pre-push:
+  parallel: true
+  commands:
+    full-analyze:
+      run: flutter analyze --fatal-infos
+      
+    full-test:
+      run: flutter test
+
+commit-msg:
+  commands:
+    lint-commit:
+      # Conventional commits format: type(scope): description
+      run: |
+        if ! grep -qE "^(feat|fix|docs|style|refactor|test|chore|perf|ci|build|revert)(\(.+\))?: .{1,50}" {1}; then
+          echo "❌ Commit message must follow format: type(scope): description"
+          echo "   Types: feat, fix, docs, style, refactor, test, chore, perf, ci, build, revert"
+          echo "   Example: feat(auth): add login screen"
+          exit 1
+        fi
