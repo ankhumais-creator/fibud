@@ -211,60 +211,14 @@ class WalletProvider extends ChangeNotifier {
       }
     }
 
-    // Generate dummy transactions for last 3 months if empty
-    if (_transactionsBox.isEmpty) {
-      await _generateDummyTransactions();
-    }
+    // NOTE: Dummy transactions disabled for production
+    // Uncomment below to generate sample data for testing
+    // if (_transactionsBox.isEmpty) {
+    //   await _generateDummyTransactions();
+    // }
 
     _isInitialized = true;
     notifyListeners();
-  }
-
-  Future<void> _generateDummyTransactions() async {
-    final now = DateTime.now();
-    
-    // Dummy data untuk 3 bulan terakhir
-    final dummyData = [
-      // === DESEMBER 2024 ===
-      TransactionItem(id: 'tx_dec_1', amount: 5500000, date: DateTime(now.year, now.month, 1), categoryId: 'c5', note: 'Gaji Desember', accountId: 'acc2'),
-      TransactionItem(id: 'tx_dec_2', amount: 75000, date: DateTime(now.year, now.month, 2), categoryId: 'c1', note: 'Makan di restoran', accountId: 'acc1'),
-      TransactionItem(id: 'tx_dec_3', amount: 35000, date: DateTime(now.year, now.month, 3), categoryId: 'c2', note: 'Ojek ke kantor', accountId: 'acc3'),
-      TransactionItem(id: 'tx_dec_4', amount: 250000, date: DateTime(now.year, now.month, 5), categoryId: 'c3', note: 'Belanja bulanan', accountId: 'acc2'),
-      TransactionItem(id: 'tx_dec_5', amount: 150000, date: DateTime(now.year, now.month, 8), categoryId: 'c6', note: 'Nonton bioskop', accountId: 'acc1'),
-      TransactionItem(id: 'tx_dec_6', amount: 45000, date: DateTime(now.year, now.month, 10), categoryId: 'c1', note: 'Makan siang', accountId: 'acc3'),
-      TransactionItem(id: 'tx_dec_7', amount: 500000, date: DateTime(now.year, now.month, 12), categoryId: 'c4', note: 'Tagihan listrik', accountId: 'acc2'),
-      TransactionItem(id: 'tx_dec_8', amount: 28000, date: DateTime(now.year, now.month, 15), categoryId: 'c2', note: 'Bensin motor', accountId: 'acc1'),
-      TransactionItem(id: 'tx_dec_9', amount: 120000, date: DateTime(now.year, now.month, 18), categoryId: 'c1', note: 'Makan malam keluarga', accountId: 'acc2'),
-      TransactionItem(id: 'tx_dec_10', amount: 85000, date: DateTime(now.year, now.month, 20), categoryId: 'c6', note: 'Streaming subscription', accountId: 'acc3'),
-      
-      // === NOVEMBER 2024 ===
-      TransactionItem(id: 'tx_nov_1', amount: 5500000, date: DateTime(now.year, now.month - 1, 1), categoryId: 'c5', note: 'Gaji November', accountId: 'acc2'),
-      TransactionItem(id: 'tx_nov_2', amount: 180000, date: DateTime(now.year, now.month - 1, 3), categoryId: 'c3', note: 'Belanja groceries', accountId: 'acc1'),
-      TransactionItem(id: 'tx_nov_3', amount: 65000, date: DateTime(now.year, now.month - 1, 5), categoryId: 'c1', note: 'Kopi & cake', accountId: 'acc3'),
-      TransactionItem(id: 'tx_nov_4', amount: 450000, date: DateTime(now.year, now.month - 1, 8), categoryId: 'c4', note: 'Tagihan internet', accountId: 'acc2'),
-      TransactionItem(id: 'tx_nov_5', amount: 95000, date: DateTime(now.year, now.month - 1, 12), categoryId: 'c2', note: 'Grab ke mall', accountId: 'acc3'),
-      TransactionItem(id: 'tx_nov_6', amount: 320000, date: DateTime(now.year, now.month - 1, 15), categoryId: 'c3', note: 'Beli baju', accountId: 'acc2'),
-      TransactionItem(id: 'tx_nov_7', amount: 55000, date: DateTime(now.year, now.month - 1, 18), categoryId: 'c1', note: 'Makan siang', accountId: 'acc1'),
-      TransactionItem(id: 'tx_nov_8', amount: 200000, date: DateTime(now.year, now.month - 1, 22), categoryId: 'c6', note: 'Karaoke', accountId: 'acc1'),
-      TransactionItem(id: 'tx_nov_9', amount: 750000, date: DateTime(now.year, now.month - 1, 25), categoryId: 'c4', note: 'Servis AC', accountId: 'acc2'),
-      TransactionItem(id: 'tx_nov_10', amount: 42000, date: DateTime(now.year, now.month - 1, 28), categoryId: 'c2', note: 'Parkir bulanan', accountId: 'acc1'),
-      
-      // === OKTOBER 2024 ===
-      TransactionItem(id: 'tx_oct_1', amount: 5500000, date: DateTime(now.year, now.month - 2, 1), categoryId: 'c5', note: 'Gaji Oktober', accountId: 'acc2'),
-      TransactionItem(id: 'tx_oct_2', amount: 125000, date: DateTime(now.year, now.month - 2, 4), categoryId: 'c1', note: 'Makan keluarga', accountId: 'acc1'),
-      TransactionItem(id: 'tx_oct_3', amount: 580000, date: DateTime(now.year, now.month - 2, 7), categoryId: 'c4', note: 'Tagihan listrik & air', accountId: 'acc2'),
-      TransactionItem(id: 'tx_oct_4', amount: 75000, date: DateTime(now.year, now.month - 2, 10), categoryId: 'c2', note: 'Bensin', accountId: 'acc1'),
-      TransactionItem(id: 'tx_oct_5', amount: 450000, date: DateTime(now.year, now.month - 2, 13), categoryId: 'c3', note: 'Belanja elektronik', accountId: 'acc2'),
-      TransactionItem(id: 'tx_oct_6', amount: 38000, date: DateTime(now.year, now.month - 2, 16), categoryId: 'c1', note: 'Jajan sore', accountId: 'acc3'),
-      TransactionItem(id: 'tx_oct_7', amount: 160000, date: DateTime(now.year, now.month - 2, 19), categoryId: 'c6', note: 'Game subscription', accountId: 'acc3'),
-      TransactionItem(id: 'tx_oct_8', amount: 280000, date: DateTime(now.year, now.month - 2, 22), categoryId: 'c3', note: 'Sepatu baru', accountId: 'acc1'),
-      TransactionItem(id: 'tx_oct_9', amount: 1000000, date: DateTime(now.year, now.month - 2, 15), categoryId: 'c5', note: 'Bonus proyek', accountId: 'acc2'),
-      TransactionItem(id: 'tx_oct_10', amount: 55000, date: DateTime(now.year, now.month - 2, 28), categoryId: 'c2', note: 'Ojek pulang', accountId: 'acc3'),
-    ];
-
-    for (var tx in dummyData) {
-      await _transactionsBox.put(tx.id, tx);
-    }
   }
 
   // --- Calculations ---

@@ -2,10 +2,12 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:firebase_core/firebase_core.dart';
 import 'core/utils/currency_formatter.dart';
 import 'core/utils/error_handler.dart';
 import 'screens/home_screen.dart';
 import 'providers/wallet_provider.dart';
+import 'providers/auth_provider.dart';
 import 'models/models.dart';
 
 void main() async {
@@ -28,6 +30,9 @@ void main() async {
     Hive.registerAdapter(CategoryAdapter());
     Hive.registerAdapter(TransactionItemAdapter());
     
+    // Initialize Firebase
+    await Firebase.initializeApp();
+    
     runApp(const FiBudApp());
   });
 }
@@ -41,6 +46,7 @@ class FiBudApp extends StatefulWidget {
 
 class _FiBudAppState extends State<FiBudApp> {
   final WalletProvider _walletProvider = WalletProvider();
+  final AuthProvider _authProvider = AuthProvider();
   bool _isLoading = true;
   String? _initError;
 
@@ -53,6 +59,7 @@ class _FiBudAppState extends State<FiBudApp> {
   Future<void> _initializeApp() async {
     try {
       await _walletProvider.init();
+      await _authProvider.init();
       // Sync CurrencyFormatter with saved currency
       CurrencyFormatter.setCurrency(
         _walletProvider.currencyCode,
@@ -193,7 +200,7 @@ class _FiBudAppState extends State<FiBudApp> {
       ),
       
       themeMode: _walletProvider.isDark ? ThemeMode.dark : ThemeMode.light,
-      home: HomeScreen(provider: _walletProvider),
+      home: HomeScreen(provider: _walletProvider, authProvider: _authProvider),
     );
   }
 }

@@ -45,16 +45,17 @@ class ChartWithCategories extends StatelessWidget {
     final availableWidth = constraints.maxWidth;
     final availableHeight = constraints.maxHeight;
     final centerX = availableWidth / 2;
-    final centerY = availableHeight / 2 - 100;
+    // Adjust centerY to prevent bottom overflow (reduced from -100 to -80)
+    final centerY = availableHeight / 2 - 80;
 
-    // Chart size
-    final chartSize = min(availableWidth * 0.50, availableHeight * 0.45);
+    // Chart size - slightly reduced
+    final chartSize = min(availableWidth * 0.48, availableHeight * 0.42);
 
-    // Radius for category items
-    final categoryRadius = chartSize / 2 + 65;
+    // Radius for category items - reduced to prevent overflow
+    final categoryRadius = chartSize / 2 + 55;
 
     // Icon size
-    const iconSize = 50.0;
+    const iconSize = 48.0;
 
     return Stack(
       clipBehavior: Clip.none,

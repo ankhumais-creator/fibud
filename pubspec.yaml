@@ -50,6 +50,11 @@ dependencies:
   
   # Security
   flutter_secure_storage: ^9.2.4
+  
+  # Firebase & Google Sign-In
+  firebase_core: ^3.8.1
+  firebase_auth: ^5.3.4
+  google_sign_in: ^6.2.2
 
 dev_dependencies:
   flutter_test:

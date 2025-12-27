@@ -1,16 +1,19 @@
 import 'package:flutter/material.dart';
 import '../../providers/wallet_provider.dart';
+import '../../providers/auth_provider.dart';
 import '../../screens/manage_accounts_screen.dart';
 import '../../screens/manage_categories_screen.dart';
 
 /// Right-side drawer menu with settings and options
 class SettingsDrawer extends StatelessWidget {
   final WalletProvider provider;
+  final AuthProvider authProvider;
   final VoidCallback onExportTap;
 
   const SettingsDrawer({
     super.key,
     required this.provider,
+    required this.authProvider,
     required this.onExportTap,
   });
 
@@ -39,14 +42,23 @@ class SettingsDrawer extends StatelessWidget {
                 children: [
                   // Account Section
                   _buildSectionTitle('Akun', textColor),
-                  _buildMenuItem(
-                    context,
-                    icon: Icons.person_outline,
-                    title: 'Login dengan Google',
-                    subtitle: 'Sinkronisasi data ke cloud',
-                    color: const Color(0xFF4285F4),
-                    onTap: () => _showLoginDialog(context, cardColor, textColor),
-                  ),
+                  authProvider.isLoggedIn
+                    ? _buildMenuItem(
+                        context,
+                        icon: Icons.logout,
+                        title: 'Logout',
+                        subtitle: authProvider.email,
+                        color: const Color(0xFFFF7675),
+                        onTap: () => _showLogoutDialog(context, cardColor, textColor),
+                      )
+                    : _buildMenuItem(
+                        context,
+                        icon: Icons.person_outline,
+                        title: 'Login dengan Google',
+                        subtitle: 'Sinkronisasi data ke cloud',
+                        color: const Color(0xFF4285F4),
+                        onTap: () => _showLoginDialog(context, cardColor, textColor),
+                      ),
                   
                   const SizedBox(height: 16),
                   
@@ -146,30 +158,32 @@ class SettingsDrawer extends StatelessWidget {
   }
 
   Widget _buildHeader(BuildContext context, bool isDark, Color textColor) {
+    final isLoggedIn = authProvider.isLoggedIn;
+    
     return Container(
       padding: const EdgeInsets.all(20),
       child: Row(
         children: [
-          Container(
-            width: 60,
-            height: 60,
-            decoration: BoxDecoration(
-              gradient: const LinearGradient(
-                colors: [Color(0xFF6C5CE7), Color(0xFFA29BFE)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Icon(Icons.person, color: Colors.white, size: 30),
-          ),
+          // Avatar
+          isLoggedIn && authProvider.photoURL != null
+            ? ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Image.network(
+                  authProvider.photoURL!,
+                  width: 60,
+                  height: 60,
+                  fit: BoxFit.cover,
+                  errorBuilder: (ctx, err, stack) => _buildDefaultAvatar(),
+                ),
+              )
+            : _buildDefaultAvatar(),
           const SizedBox(width: 16),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Pengguna',
+                  isLoggedIn ? authProvider.displayName : 'Pengguna',
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
@@ -178,11 +192,12 @@ class SettingsDrawer extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(
-                  'Belum login',
+                  isLoggedIn ? authProvider.email : 'Belum login',
                   style: TextStyle(
                     fontSize: 13,
                     color: textColor.withValues(alpha: 0.6),
                   ),
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -193,6 +208,22 @@ class SettingsDrawer extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+
+  Widget _buildDefaultAvatar() {
+    return Container(
+      width: 60,
+      height: 60,
+      decoration: BoxDecoration(
+        gradient: const LinearGradient(
+          colors: [Color(0xFF6C5CE7), Color(0xFFA29BFE)],
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+        ),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: const Icon(Icons.person, color: Colors.white, size: 30),
     );
   }
 
@@ -308,11 +339,19 @@ class SettingsDrawer extends StatelessWidget {
               ),
               const SizedBox(height: 24),
               ElevatedButton.icon(
-                onPressed: () {
+                onPressed: () async {
                   Navigator.pop(ctx);
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    const SnackBar(content: Text('Fitur login akan segera hadir!')),
-                  );
+                  final success = await authProvider.signInWithGoogle();
+                  if (context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(
+                        content: Text(success 
+                          ? 'Login berhasil! Selamat datang ${authProvider.displayName}'
+                          : authProvider.errorMessage ?? 'Login dibatalkan'),
+                        backgroundColor: success ? const Color(0xFF00B894) : const Color(0xFFFF7675),
+                      ),
+                    );
+                  }
                 },
                 icon: Image.network(
                   'https://www.google.com/favicon.ico',
@@ -331,6 +370,45 @@ class SettingsDrawer extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context, Color cardColor, Color textColor) {
+    showDialog(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: cardColor,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        title: Text('Logout', style: TextStyle(color: textColor)),
+        content: Text(
+          'Apakah Anda yakin ingin logout dari ${authProvider.email}?',
+          style: TextStyle(color: textColor.withValues(alpha: 0.7)),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Batal'),
+          ),
+          ElevatedButton(
+            onPressed: () async {
+              Navigator.pop(ctx);
+              await authProvider.signOut();
+              if (context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Berhasil logout'),
+                    backgroundColor: Color(0xFF00B894),
+                  ),
+                );
+              }
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: const Color(0xFFFF7675),
+            ),
+            child: const Text('Logout', style: TextStyle(color: Colors.white)),
+          ),
+        ],
       ),
     );
   }

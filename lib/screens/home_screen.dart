@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../core/utils/currency_formatter.dart';
 import '../models/models.dart';
 import '../providers/wallet_provider.dart';
+import '../providers/auth_provider.dart';
 import '../widgets/dialogs/add_transaction_modal.dart';
 import '../widgets/dialogs/budget_dialog.dart';
 import '../widgets/dialogs/create_goal_dialog.dart';
@@ -18,8 +19,9 @@ import '../widgets/transaction_list.dart';
 /// Main home screen of the FiBud app
 class HomeScreen extends StatefulWidget {
   final WalletProvider provider;
+  final AuthProvider authProvider;
 
-  const HomeScreen({super.key, required this.provider});
+  const HomeScreen({super.key, required this.provider, required this.authProvider});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -160,10 +162,11 @@ class _HomeScreenState extends State<HomeScreen>
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       endDrawer: SettingsDrawer(
         provider: widget.provider,
+        authProvider: widget.authProvider,
         onExportTap: _showExportDialog,
       ),
       body: SafeArea(
-        bottom: false,
+        bottom: true,
         child: Stack(
           children: [
             Column(

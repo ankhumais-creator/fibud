@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "1020101055664",
+    "project_id": "fibud-dd0c9",
+    "storage_bucket": "fibud-dd0c9.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1020101055664:android:d0d717bd83fda14eae9775",
+        "android_client_info": {
+          "package_name": "com.example.fibud"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1020101055664-dt1eddnck6t08jaglo41cddkpdn87ggs.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.fibud",
+            "certificate_hash": "422b2aabedbce21a1797fd6574dc20173ee9aada"
+          }
+        },
+        {
+          "client_id": "1020101055664-9b01i36m4hg544kgb9q7nv0nuk04fnah.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyBJYk_xjUn7woQQ-mf5a8EB0dMsZEcBQQ4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1020101055664-9b01i36m4hg544kgb9q7nv0nuk04fnah.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

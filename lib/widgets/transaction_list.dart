@@ -193,20 +193,23 @@ class _TransactionListSheetState extends State<TransactionListSheet> {
                 ),
               ),
 
-              // Transaction List
               Expanded(
                 child: sortedTransactions.isEmpty 
-                ? Center(
-                    child: Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        Icon(Icons.receipt_long, size: 48, color: textColor.withValues(alpha: 0.2)),
-                        const SizedBox(height: 12),
-                        Text(
-                          "Tidak ada transaksi",
-                          style: TextStyle(color: textColor.withValues(alpha: 0.5)),
-                        ),
-                      ],
+                ? SingleChildScrollView(
+                    controller: scrollController,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 40),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.receipt_long, size: 40, color: textColor.withValues(alpha: 0.2)),
+                          const SizedBox(height: 8),
+                          Text(
+                            "Tidak ada transaksi",
+                            style: TextStyle(color: textColor.withValues(alpha: 0.5), fontSize: 13),
+                          ),
+                        ],
+                      ),
                     ),
                   )
                 : ListView.builder(
