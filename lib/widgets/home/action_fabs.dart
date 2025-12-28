@@ -17,8 +17,12 @@ class ActionFabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    // Calculate responsive bottom position (12% of screen + padding for sheet)
+    final screenHeight = MediaQuery.of(context).size.height;
+    final bottomOffset = (screenHeight * 0.12) + 20; // 12% for sheet + 20px padding
+    
     return Positioned(
-      bottom: 120,
+      bottom: bottomOffset,
       left: 20,
       right: 20,
       child: Row(

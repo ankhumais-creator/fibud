@@ -43,86 +43,88 @@ class CreateGoalDialog {
             ),
           ],
         ),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            const SizedBox(height: 8),
-            TextField(
-              controller: nameController,
-              style: TextStyle(color: isDark ? Colors.white : Colors.black),
-              decoration: InputDecoration(
-                labelText: 'Nama Target',
-                hintText: 'Contoh: iPhone 16, Liburan Bali...',
-                hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
-                labelStyle: TextStyle(
-                  color: isDark ? Colors.grey[400] : Colors.grey[600],
-                ),
-                filled: true,
-                fillColor: isDark
-                    ? const Color(0xFF636E72).withValues(alpha: 0.3)
-                    : Colors.grey[100],
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                prefixIcon: Icon(
-                  Icons.flag_rounded,
-                  color: isDark ? Colors.grey[400] : Colors.grey,
-                ),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: targetController,
-              keyboardType: TextInputType.number,
-              style: TextStyle(color: isDark ? Colors.white : Colors.black),
-              decoration: InputDecoration(
-                labelText: 'Target Jumlah (Rp)',
-                hintText: 'Contoh: 10000000',
-                hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
-                labelStyle: TextStyle(
-                  color: isDark ? Colors.grey[400] : Colors.grey[600],
-                ),
-                filled: true,
-                fillColor: isDark
-                    ? const Color(0xFF636E72).withValues(alpha: 0.3)
-                    : Colors.grey[100],
-                border: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(12),
-                  borderSide: BorderSide.none,
-                ),
-                prefixIcon: Icon(
-                  Icons.attach_money,
-                  color: isDark ? Colors.grey[400] : Colors.grey,
+        content: SingleChildScrollView(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 8),
+              TextField(
+                controller: nameController,
+                style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                decoration: InputDecoration(
+                  labelText: 'Nama Target',
+                  hintText: 'Contoh: iPhone 16, Liburan Bali...',
+                  hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
+                  labelStyle: TextStyle(
+                    color: isDark ? Colors.grey[400] : Colors.grey[600],
+                  ),
+                  filled: true,
+                  fillColor: isDark
+                      ? const Color(0xFF636E72).withValues(alpha: 0.3)
+                      : Colors.grey[100],
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.flag_rounded,
+                    color: isDark ? Colors.grey[400] : Colors.grey,
+                  ),
                 ),
               ),
-            ),
-            const SizedBox(height: 12),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: isDark
-                    ? Colors.blue.withValues(alpha: 0.1)
-                    : Colors.blue.withValues(alpha: 0.05),
-                borderRadius: BorderRadius.circular(10),
+              const SizedBox(height: 16),
+              TextField(
+                controller: targetController,
+                keyboardType: TextInputType.number,
+                style: TextStyle(color: isDark ? Colors.white : Colors.black),
+                decoration: InputDecoration(
+                  labelText: 'Target Jumlah (Rp)',
+                  hintText: 'Contoh: 10000000',
+                  hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
+                  labelStyle: TextStyle(
+                    color: isDark ? Colors.grey[400] : Colors.grey[600],
+                  ),
+                  filled: true,
+                  fillColor: isDark
+                      ? const Color(0xFF636E72).withValues(alpha: 0.3)
+                      : Colors.grey[100],
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(12),
+                    borderSide: BorderSide.none,
+                  ),
+                  prefixIcon: Icon(
+                    Icons.attach_money,
+                    color: isDark ? Colors.grey[400] : Colors.grey,
+                  ),
+                ),
               ),
-              child: Row(
-                children: [
-                  Icon(Icons.lightbulb_outline, color: Colors.blue[400], size: 20),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'Tentukan target yang realistis dan motivatif!',
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: Colors.blue[400],
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Colors.blue.withValues(alpha: 0.1)
+                      : Colors.blue.withValues(alpha: 0.05),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: Row(
+                  children: [
+                    Icon(Icons.lightbulb_outline, color: Colors.blue[400], size: 20),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        'Tentukan target yang realistis dan motivatif!',
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: Colors.blue[400],
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
         actions: [
           TextButton(
