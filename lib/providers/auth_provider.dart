@@ -1,15 +1,24 @@
 import 'package:flutter/foundation.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:google_sign_in/google_sign_in.dart';
+import 'package:googleapis/drive/v3.dart' as drive;
 
 /// Provider untuk mengelola state autentikasi Google Sign-In
 class AuthProvider extends ChangeNotifier {
   final FirebaseAuth _firebaseAuth = FirebaseAuth.instance;
-  final GoogleSignIn _googleSignIn = GoogleSignIn();
+  final GoogleSignIn _googleSignIn = GoogleSignIn(
+    scopes: [
+      'email',
+      drive.DriveApi.driveAppdataScope, // Access to app-specific folder in Drive
+    ],
+  );
 
   User? _currentUser;
   bool _isLoading = false;
   String? _errorMessage;
+
+  // Expose GoogleSignIn for DriveBackupService
+  GoogleSignIn get googleSignIn => _googleSignIn;
 
   // Getters
   User? get currentUser => _currentUser;

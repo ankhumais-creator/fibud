@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:path_provider/path_provider.dart';
 import '../../providers/wallet_provider.dart';
 import '../../providers/auth_provider.dart';
+import '../../services/drive_backup_service.dart';
 import '../../screens/manage_accounts_screen.dart';
 import '../../screens/manage_categories_screen.dart';
 
@@ -668,70 +669,172 @@ class SettingsDrawer extends StatelessWidget {
       builder: (ctx) => Dialog(
         backgroundColor: cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Container(
-                width: 80,
-                height: 80,
-                decoration: BoxDecoration(
-                  color: const Color(0xFF6C5CE7).withValues(alpha: 0.1),
-                  borderRadius: BorderRadius.circular(20),
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Container(
+                  width: 80,
+                  height: 80,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF6C5CE7).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: const Icon(Icons.backup, color: Color(0xFF6C5CE7), size: 40),
                 ),
-                child: const Icon(Icons.backup, color: Color(0xFF6C5CE7), size: 40),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                'Backup & Restore',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
-              ),
-              const SizedBox(height: 8),
-              Text(
-                'Cadangkan data ke file atau pulihkan dari backup',
-                textAlign: TextAlign.center,
-                style: TextStyle(color: textColor.withValues(alpha: 0.6)),
-              ),
-              const SizedBox(height: 24),
-              // Backup Button
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await _doBackup(context);
-                  },
-                  icon: const Icon(Icons.upload_file),
-                  label: const Text('Backup ke File'),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: const Color(0xFF6C5CE7),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                const SizedBox(height: 20),
+                Text(
+                  'Backup & Restore',
+                  style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: textColor),
+                ),
+                const SizedBox(height: 8),
+                Text(
+                  'Pilih metode backup atau restore',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(color: textColor.withValues(alpha: 0.6)),
+                ),
+                const SizedBox(height: 24),
+                
+                // === Google Drive Section ===
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF4285F4).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFF4285F4).withValues(alpha: 0.3)),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          Image.network(
+                            'https://www.google.com/drive/images/drive_icon.png',
+                            width: 24,
+                            height: 24,
+                            errorBuilder: (ctx, err, stack) => const Icon(Icons.cloud, color: Color(0xFF4285F4), size: 24),
+                          ),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Google Drive',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textColor),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      if (!authProvider.isLoggedIn)
+                        Text(
+                          'Login untuk backup ke Google Drive',
+                          style: TextStyle(color: textColor.withValues(alpha: 0.6), fontSize: 12),
+                        )
+                      else
+                        Row(
+                          children: [
+                            Expanded(
+                              child: ElevatedButton.icon(
+                                onPressed: () async {
+                                  Navigator.pop(ctx);
+                                  await _doGoogleDriveBackup(context);
+                                },
+                                icon: const Icon(Icons.cloud_upload, size: 18),
+                                label: const Text('Backup'),
+                                style: ElevatedButton.styleFrom(
+                                  backgroundColor: const Color(0xFF4285F4),
+                                  foregroundColor: Colors.white,
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: OutlinedButton.icon(
+                                onPressed: () async {
+                                  Navigator.pop(ctx);
+                                  await _doGoogleDriveRestore(context);
+                                },
+                                icon: const Icon(Icons.cloud_download, size: 18),
+                                label: const Text('Restore'),
+                                style: OutlinedButton.styleFrom(
+                                  foregroundColor: const Color(0xFF4285F4),
+                                  side: const BorderSide(color: Color(0xFF4285F4)),
+                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                    ],
                   ),
                 ),
-              ),
-              const SizedBox(height: 12),
-              // Restore Button
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton.icon(
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-                    await _doRestore(context);
-                  },
-                  icon: const Icon(Icons.download),
-                  label: const Text('Restore dari File'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF6C5CE7),
-                    side: const BorderSide(color: Color(0xFF6C5CE7)),
-                    padding: const EdgeInsets.symmetric(vertical: 14),
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                
+                const SizedBox(height: 16),
+                
+                // === Local File Section ===
+                Container(
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF6C5CE7).withValues(alpha: 0.1),
+                    borderRadius: BorderRadius.circular(16),
+                    border: Border.all(color: const Color(0xFF6C5CE7).withValues(alpha: 0.3)),
+                  ),
+                  child: Column(
+                    children: [
+                      Row(
+                        children: [
+                          const Icon(Icons.folder, color: Color(0xFF6C5CE7), size: 24),
+                          const SizedBox(width: 8),
+                          Text(
+                            'File Lokal',
+                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: textColor),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: ElevatedButton.icon(
+                              onPressed: () async {
+                                Navigator.pop(ctx);
+                                await _doBackup(context);
+                              },
+                              icon: const Icon(Icons.upload_file, size: 18),
+                              label: const Text('Backup'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: const Color(0xFF6C5CE7),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                Navigator.pop(ctx);
+                                await _doRestore(context);
+                              },
+                              icon: const Icon(Icons.download, size: 18),
+                              label: const Text('Restore'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: const Color(0xFF6C5CE7),
+                                side: const BorderSide(color: Color(0xFF6C5CE7)),
+                                padding: const EdgeInsets.symmetric(vertical: 10),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -914,5 +1017,183 @@ class SettingsDrawer extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _doGoogleDriveBackup(BuildContext context) async {
+    final driveService = DriveBackupService(authProvider.googleSignIn);
+    
+    // Show loading
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => const Center(
+        child: CircularProgressIndicator(color: Color(0xFF4285F4)),
+      ),
+    );
+    
+    try {
+      final backupData = provider.exportBackupData();
+      final result = await driveService.backupToGoogleDrive(backupData);
+      
+      if (context.mounted) {
+        Navigator.pop(context); // Close loading
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(result.message),
+            backgroundColor: result.success ? const Color(0xFF00B894) : const Color(0xFFFF7675),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.pop(context); // Close loading
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: const Color(0xFFFF7675),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _doGoogleDriveRestore(BuildContext context) async {
+    final driveService = DriveBackupService(authProvider.googleSignIn);
+    
+    // Check if backup exists first
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => const Center(
+        child: CircularProgressIndicator(color: Color(0xFF4285F4)),
+      ),
+    );
+    
+    try {
+      final backupInfo = await driveService.getBackupInfo();
+      
+      if (context.mounted) {
+        Navigator.pop(context); // Close loading
+        
+        if (backupInfo == null) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Tidak ada backup ditemukan di Google Drive'),
+              backgroundColor: Color(0xFFFF7675),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+          return;
+        }
+        
+        // Show confirmation dialog
+        final cardColor = Theme.of(context).cardColor;
+        final textColor = Theme.of(context).colorScheme.onSurface;
+        final lastBackup = backupInfo.modifiedTime != null 
+            ? '${backupInfo.modifiedTime!.day}/${backupInfo.modifiedTime!.month}/${backupInfo.modifiedTime!.year}'
+            : 'Tidak diketahui';
+        
+        showDialog(
+          context: context,
+          builder: (ctx) => AlertDialog(
+            backgroundColor: cardColor,
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            title: Text('Restore dari Google Drive', style: TextStyle(color: textColor)),
+            content: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Backup terakhir: $lastBackup',
+                  style: TextStyle(color: textColor.withValues(alpha: 0.7)),
+                ),
+                const SizedBox(height: 12),
+                Text(
+                  'Semua data saat ini akan diganti. Lanjutkan?',
+                  style: TextStyle(color: textColor.withValues(alpha: 0.7)),
+                ),
+              ],
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(ctx),
+                child: const Text('Batal'),
+              ),
+              ElevatedButton(
+                onPressed: () async {
+                  Navigator.pop(ctx);
+                  await _executeGoogleDriveRestore(context, driveService);
+                },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF4285F4),
+                ),
+                child: const Text('Restore', style: TextStyle(color: Colors.white)),
+              ),
+            ],
+          ),
+        );
+      }
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.pop(context); // Close loading
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: const Color(0xFFFF7675),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
+  }
+
+  Future<void> _executeGoogleDriveRestore(BuildContext context, DriveBackupService driveService) async {
+    showDialog(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => const Center(
+        child: CircularProgressIndicator(color: Color(0xFF4285F4)),
+      ),
+    );
+    
+    try {
+      final result = await driveService.restoreFromGoogleDrive();
+      
+      if (context.mounted) {
+        Navigator.pop(context); // Close loading
+        
+        if (result.success && result.jsonData != null) {
+          final importSuccess = await provider.importBackupData(result.jsonData!);
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(importSuccess ? 'Data berhasil dipulihkan!' : 'Gagal memulihkan data'),
+              backgroundColor: importSuccess ? const Color(0xFF00B894) : const Color(0xFFFF7675),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text(result.message),
+              backgroundColor: const Color(0xFFFF7675),
+              behavior: SnackBarBehavior.floating,
+            ),
+          );
+        }
+      }
+    } catch (e) {
+      if (context.mounted) {
+        Navigator.pop(context); // Close loading
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Error: $e'),
+            backgroundColor: const Color(0xFFFF7675),
+            behavior: SnackBarBehavior.floating,
+          ),
+        );
+      }
+    }
   }
 }
