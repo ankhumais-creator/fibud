@@ -60,8 +60,8 @@ class GoalCardContent extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (isComplete)
-                    Text(
-                      "🎉 TARGET TERCAPAI!",
+                    const Text(
+                      '🎉 TARGET TERCAPAI!',
                       style: TextStyle(
                         fontSize: 10,
                         color: AppColors.goalGold,
@@ -100,7 +100,7 @@ class GoalCardContent extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
-                    "${(animatedProgress * 100).toInt()}%",
+                    '${(animatedProgress * 100).toInt()}%',
                     style: TextStyle(
                       fontSize: 12,
                       fontWeight: FontWeight.bold,
@@ -128,7 +128,7 @@ class GoalCardContent extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Text(
-                    "Terkumpul: ${CurrencyFormatter.formatCompact(goalSaved)}",
+                    'Terkumpul: ${CurrencyFormatter.formatCompact(goalSaved)}',
                     style: TextStyle(
                       fontSize: 10,
                       color: Colors.grey[500],
@@ -136,7 +136,7 @@ class GoalCardContent extends StatelessWidget {
                     ),
                   ),
                   Text(
-                    "Target: ${CurrencyFormatter.formatCompact(goalTarget)}",
+                    'Target: ${CurrencyFormatter.formatCompact(goalTarget)}',
                     style: TextStyle(
                       fontSize: 10,
                       color: Colors.grey[500],

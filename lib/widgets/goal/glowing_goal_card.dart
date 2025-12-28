@@ -287,12 +287,12 @@ class _GlowingGoalCardState extends State<GlowingGoalCard>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Text(
-                        "🎉🎊🏆🎊🎉",
+                        '🎉🎊🏆🎊🎉',
                         style: TextStyle(fontSize: 24 + (progress * 8)),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        "TARGET TERCAPAI!",
+                        'TARGET TERCAPAI!',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -362,7 +362,7 @@ class _GlowingGoalCardState extends State<GlowingGoalCard>
                   animation: _glowAnimation,
                   builder: (context, child) {
                     return Text(
-                      "🎉 TARGET TERCAPAI!",
+                      '🎉 TARGET TERCAPAI!',
                       style: TextStyle(
                         fontSize: 10,
                         color: Color.lerp(AppColors.goalGold, AppColors.goalOrange,
@@ -422,7 +422,7 @@ class _GlowingGoalCardState extends State<GlowingGoalCard>
                     ],
                   ),
                   child: Text(
-                    "100%",
+                    '100%',
                     style: TextStyle(
                       fontSize: 13,
                       fontWeight: FontWeight.bold,
@@ -448,7 +448,7 @@ class _GlowingGoalCardState extends State<GlowingGoalCard>
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              "Terkumpul: ${widget.formatCurrency(widget.goalSaved)}",
+              'Terkumpul: ${widget.formatCurrency(widget.goalSaved)}',
               style: TextStyle(
                 fontSize: 10,
                 color: widget.isDark ? Colors.grey[400] : Colors.grey[600],
@@ -456,7 +456,7 @@ class _GlowingGoalCardState extends State<GlowingGoalCard>
               ),
             ),
             Text(
-              "Target: ${widget.formatCurrency(widget.goalTarget)}",
+              'Target: ${widget.formatCurrency(widget.goalTarget)}',
               style: TextStyle(
                 fontSize: 10,
                 color: widget.isDark ? Colors.grey[400] : Colors.grey[600],

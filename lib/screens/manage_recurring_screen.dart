@@ -36,7 +36,7 @@ class ManageRecurringScreen extends StatelessWidget {
         actions: [
           IconButton(
             icon: const Icon(Icons.info_outline),
-            color: theme.colorScheme.onSurface.withOpacity(0.6),
+            color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
             onPressed: () => _showInfoDialog(context),
             tooltip: 'Info',
           ),
@@ -80,7 +80,7 @@ class ManageRecurringScreen extends StatelessWidget {
             Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: const Color(0xFF6C5CE7).withOpacity(0.1),
+                color: const Color(0xFF6C5CE7).withValues(alpha: 0.1),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -103,7 +103,7 @@ class ManageRecurringScreen extends StatelessWidget {
               'Buat transaksi berulang untuk otomatis\nmencatat gaji, tagihan, atau langganan.',
               textAlign: TextAlign.center,
               style: TextStyle(
-                color: theme.colorScheme.onSurface.withOpacity(0.6),
+                color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
               ),
             ),
             const SizedBox(height: 24),
@@ -196,7 +196,7 @@ class ManageRecurringScreen extends StatelessWidget {
                       width: 48,
                       height: 48,
                       decoration: BoxDecoration(
-                        color: (category?.color ?? Colors.grey).withOpacity(0.15),
+                        color: (category?.color ?? Colors.grey).withValues(alpha: 0.15),
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Icon(
@@ -227,28 +227,28 @@ class ManageRecurringScreen extends StatelessWidget {
                               Icon(
                                 Icons.repeat,
                                 size: 14,
-                                color: theme.colorScheme.onSurface.withOpacity(0.5),
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 recurring.frequencyLabel,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: theme.colorScheme.onSurface.withOpacity(0.5),
+                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                                 ),
                               ),
                               const SizedBox(width: 12),
                               Icon(
                                 account.icon,
                                 size: 14,
-                                color: theme.colorScheme.onSurface.withOpacity(0.5),
+                                color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 account.name,
                                 style: TextStyle(
                                   fontSize: 12,
-                                  color: theme.colorScheme.onSurface.withOpacity(0.5),
+                                  color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                                 ),
                               ),
                             ],
@@ -274,8 +274,8 @@ class ManageRecurringScreen extends StatelessWidget {
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                           decoration: BoxDecoration(
                             color: recurring.isActive
-                                ? Colors.green.withOpacity(0.1)
-                                : Colors.grey.withOpacity(0.1),
+                                ? Colors.green.withValues(alpha: 0.1)
+                                : Colors.grey.withValues(alpha: 0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
                           child: Text(
@@ -297,7 +297,7 @@ class ManageRecurringScreen extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: isDark ? Colors.white.withOpacity(0.05) : Colors.grey.withOpacity(0.05),
+                    color: isDark ? Colors.white.withValues(alpha: 0.05) : Colors.grey.withValues(alpha: 0.05),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Row(
@@ -305,14 +305,14 @@ class ManageRecurringScreen extends StatelessWidget {
                       Icon(
                         Icons.schedule,
                         size: 16,
-                        color: theme.colorScheme.onSurface.withOpacity(0.5),
+                        color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                       ),
                       const SizedBox(width: 8),
                       Text(
                         'Berikutnya: ',
                         style: TextStyle(
                           fontSize: 12,
-                          color: theme.colorScheme.onSurface.withOpacity(0.5),
+                          color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                         ),
                       ),
                       Text(
@@ -330,7 +330,7 @@ class ManageRecurringScreen extends StatelessWidget {
                         child: Switch(
                           value: recurring.isActive,
                           onChanged: (_) => provider.toggleRecurringActive(recurring.id),
-                          activeColor: const Color(0xFF6C5CE7),
+                          activeThumbColor: const Color(0xFF6C5CE7),
                         ),
                       ),
                     ],

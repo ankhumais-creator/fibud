@@ -25,7 +25,7 @@ class IconButtonWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    Widget button = Semantics(
+    final Widget button = Semantics(
       label: semanticLabel ?? tooltip,
       button: true,
       child: InkWell(

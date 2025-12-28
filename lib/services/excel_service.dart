@@ -39,7 +39,7 @@ class ExcelService {
       final excel = Excel.createExcel();
       
       // Create our sheet first
-      final sheetName = 'Laporan';
+      const sheetName = 'Laporan';
       final sheet = excel[sheetName];
       
       // Then delete the default sheet

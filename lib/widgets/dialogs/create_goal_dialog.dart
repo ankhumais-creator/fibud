@@ -34,7 +34,7 @@ class CreateGoalDialog {
             ),
             const SizedBox(width: 12),
             Text(
-              "Buat Target Tabungan",
+              'Buat Target Tabungan',
               style: TextStyle(
                 fontSize: 18,
                 fontWeight: FontWeight.bold,
@@ -51,8 +51,8 @@ class CreateGoalDialog {
               controller: nameController,
               style: TextStyle(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
-                labelText: "Nama Target",
-                hintText: "Contoh: iPhone 16, Liburan Bali...",
+                labelText: 'Nama Target',
+                hintText: 'Contoh: iPhone 16, Liburan Bali...',
                 hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
                 labelStyle: TextStyle(
                   color: isDark ? Colors.grey[400] : Colors.grey[600],
@@ -77,8 +77,8 @@ class CreateGoalDialog {
               keyboardType: TextInputType.number,
               style: TextStyle(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
-                labelText: "Target Jumlah (Rp)",
-                hintText: "Contoh: 10000000",
+                labelText: 'Target Jumlah (Rp)',
+                hintText: 'Contoh: 10000000',
                 hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
                 labelStyle: TextStyle(
                   color: isDark ? Colors.grey[400] : Colors.grey[600],
@@ -112,7 +112,7 @@ class CreateGoalDialog {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      "Tentukan target yang realistis dan motivatif!",
+                      'Tentukan target yang realistis dan motivatif!',
                       style: TextStyle(
                         fontSize: 11,
                         color: Colors.blue[400],
@@ -127,11 +127,11 @@ class CreateGoalDialog {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: Text("Batal", style: TextStyle(color: Colors.grey[500])),
+            child: Text('Batal', style: TextStyle(color: Colors.grey[500])),
           ),
           ElevatedButton.icon(
             icon: const Icon(Icons.check, size: 18),
-            label: const Text("Buat Target"),
+            label: const Text('Buat Target'),
             style: ElevatedButton.styleFrom(
               backgroundColor: AppColors.primary,
               foregroundColor: Colors.white,
@@ -150,7 +150,7 @@ class CreateGoalDialog {
                 onGoalCreated();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text("Target \"$name\" berhasil dibuat! 🎯"),
+                    content: Text('Target "$name" berhasil dibuat! 🎯'),
                     backgroundColor: AppColors.primary,
                     behavior: SnackBarBehavior.floating,
                   ),

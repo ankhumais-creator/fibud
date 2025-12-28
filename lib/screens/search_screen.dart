@@ -32,8 +32,8 @@ class _SearchScreenState extends State<SearchScreen> {
   }
 
   String _formatFullDate(DateTime date) {
-    const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
-    return "${date.day} ${months[date.month - 1]} ${date.year}";
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
+    return '${date.day} ${months[date.month - 1]} ${date.year}';
   }
 
   @override
@@ -54,7 +54,7 @@ class _SearchScreenState extends State<SearchScreen> {
           autofocus: true,
           style: TextStyle(color: textColor),
           decoration: InputDecoration(
-            hintText: "Cari (Kategori, Catatan, Harga)...",
+            hintText: 'Cari (Kategori, Catatan, Harga)...',
             hintStyle: TextStyle(color: Colors.grey[500]),
             border: InputBorder.none,
           ),
@@ -78,12 +78,12 @@ class _SearchScreenState extends State<SearchScreen> {
                 children: [
                   Icon(Icons.search, size: 80, color: isDark ? Colors.grey[700] : Colors.grey[200]),
                   const SizedBox(height: 10),
-                  Text("Ketik untuk mencari riwayat transaksi", style: TextStyle(color: Colors.grey[isDark ? 400 : 600])),
+                  Text('Ketik untuk mencari riwayat transaksi', style: TextStyle(color: Colors.grey[isDark ? 400 : 600])),
                 ],
               ),
             )
           : _searchResults.isEmpty
-              ? const Center(child: Text("Tidak ditemukan transaksi"))
+              ? const Center(child: Text('Tidak ditemukan transaksi'))
               : ListView.builder(
                   itemCount: _searchResults.length,
                   itemBuilder: (context, index) {

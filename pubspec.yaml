@@ -127,12 +127,3 @@ flutter_launcher_icons:
   remove_alpha_ios: true
   adaptive_icon_background: "#121212"
   adaptive_icon_foreground: "assets/icon/fibud_icon.png"
-
-flutter_native_splash:
-  color: "#121212"
-  image: "assets/icon/fibud_icon.png"
-  android_12:
-    image: "assets/icon/fibud_icon.png"
-    color: "#121212"
-  android: true
-  ios: true

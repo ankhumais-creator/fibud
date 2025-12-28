@@ -244,7 +244,7 @@ class _TransactionListSheetState extends State<TransactionListSheet> {
                           Icon(Icons.receipt_long, size: 40, color: textColor.withValues(alpha: 0.2)),
                           const SizedBox(height: 8),
                           Text(
-                            "Tidak ada transaksi",
+                            'Tidak ada transaksi',
                             style: TextStyle(color: textColor.withValues(alpha: 0.5), fontSize: 13),
                           ),
                         ],
@@ -340,7 +340,7 @@ class _TransactionListSheetState extends State<TransactionListSheet> {
   }
 
   String _monthName(int month) {
-    const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
     return months[month - 1];
   }
 }

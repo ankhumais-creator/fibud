@@ -135,7 +135,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
             Container(
               padding: const EdgeInsets.all(20),
               decoration: BoxDecoration(
-                color: const Color(0xFF6C5CE7).withOpacity(0.1),
+                color: const Color(0xFF6C5CE7).withValues(alpha: 0.1),
                 borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
               ),
               child: Row(
@@ -161,7 +161,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
                   ),
                   IconButton(
                     onPressed: () => Navigator.pop(context),
-                    icon: Icon(Icons.close, color: theme.colorScheme.onSurface.withOpacity(0.6)),
+                    icon: Icon(Icons.close, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                   ),
                 ],
               ),
@@ -209,7 +209,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
 
                       // Category dropdown
                       DropdownButtonFormField<String>(
-                        value: _selectedCategoryId,
+                        initialValue: _selectedCategoryId,
                         decoration: InputDecoration(
                           labelText: 'Kategori',
                           prefixIcon: const Icon(Icons.category_outlined),
@@ -230,7 +230,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
                                   cat.type == TransactionType.income ? '(Pemasukan)' : '(Pengeluaran)',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: theme.colorScheme.onSurface.withOpacity(0.5),
+                                    color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
                                   ),
                                 ),
                               ],
@@ -243,7 +243,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
 
                       // Account dropdown
                       DropdownButtonFormField<String>(
-                        value: _selectedAccountId,
+                        initialValue: _selectedAccountId,
                         decoration: InputDecoration(
                           labelText: 'Akun',
                           prefixIcon: const Icon(Icons.account_balance_wallet_outlined),
@@ -346,11 +346,11 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
                         title: const Text('Aktif'),
                         subtitle: Text(
                           _isActive ? 'Transaksi akan dibuat otomatis' : 'Dijeda sementara',
-                          style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withOpacity(0.6)),
+                          style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                         ),
                         value: _isActive,
                         onChanged: (v) => setState(() => _isActive = v),
-                        activeColor: const Color(0xFF6C5CE7),
+                        activeThumbColor: const Color(0xFF6C5CE7),
                         contentPadding: EdgeInsets.zero,
                       ),
                     ],
@@ -400,7 +400,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
         decoration: BoxDecoration(
           color: isDark ? Colors.white10 : Colors.grey[100],
           borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: Colors.grey.withOpacity(0.3)),
+          border: Border.all(color: Colors.grey.withValues(alpha: 0.3)),
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,

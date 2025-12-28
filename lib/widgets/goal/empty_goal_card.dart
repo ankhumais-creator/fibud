@@ -55,7 +55,7 @@ class EmptyGoalCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    "Belum ada target",
+                    'Belum ada target',
                     style: TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -64,7 +64,7 @@ class EmptyGoalCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "Tap untuk buat target tabungan baru",
+                    'Tap untuk buat target tabungan baru',
                     style: TextStyle(
                       fontSize: 12,
                       color: isDark ? Colors.grey[400] : Colors.grey[600],
@@ -80,7 +80,7 @@ class EmptyGoalCard extends StatelessWidget {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: const Text(
-                "+ Buat",
+                '+ Buat',
                 style: TextStyle(
                   color: Colors.white,
                   fontSize: 12,

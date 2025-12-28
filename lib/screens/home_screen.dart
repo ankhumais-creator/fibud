@@ -138,7 +138,7 @@ class _HomeScreenState extends State<HomeScreen>
     final textColor = Theme.of(context).colorScheme.onSurface;
 
     // Determine center label based on selection
-    String centerLabel = "Total Saldo";
+    String centerLabel = 'Total Saldo';
     String centerValue = CurrencyFormatter.format(balance);
     Color centerColor = textColor;
 
@@ -151,7 +151,7 @@ class _HomeScreenState extends State<HomeScreen>
         centerColor = cat.color;
         if (cat.budget > 0) {
           final remaining = cat.budget - amount;
-          centerLabel = remaining >= 0 ? "Sisa ${cat.name}" : "Over Budget";
+          centerLabel = remaining >= 0 ? 'Sisa ${cat.name}' : 'Over Budget';
           centerValue = CurrencyFormatter.format(remaining.abs());
           centerColor = remaining >= 0
               ? const Color(0xFF00B894)

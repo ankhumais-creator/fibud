@@ -17,10 +17,11 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Flutter-3.10+-02569B?style=for-the-badge&logo=flutter" alt="Flutter">
-  <img src="https://img.shields.io/badge/Dart-3.10+-0175C2?style=for-the-badge&logo=dart" alt="Dart">
+  <img src="https://img.shields.io/badge/Flutter-3.38+-02569B?style=for-the-badge&logo=flutter" alt="Flutter">
+  <img src="https://img.shields.io/badge/Dart-3.8+-0175C2?style=for-the-badge&logo=dart" alt="Dart">
   <img src="https://img.shields.io/badge/License-MIT-green?style=for-the-badge" alt="License">
   <img src="https://img.shields.io/badge/Platform-Android%20%7C%20iOS%20%7C%20Web-blue?style=for-the-badge" alt="Platform">
+  <img src="https://img.shields.io/badge/Code%20Quality-0%20Issues-brightgreen?style=for-the-badge" alt="Code Quality">
 </p>
 
 ---
@@ -119,44 +120,32 @@ The app follows a **clean modular architecture** with clear separation of concer
 ```
 lib/
 ├── core/                    # Core utilities & constants
-│   ├── app_colors.dart      # Color palette
-│   ├── date_utils.dart      # Date formatting utilities
-│   └── formatters.dart      # Currency formatters
-│
-├── l10n/                    # Localization
-│   ├── app_en.arb           # English strings
-│   └── app_id.arb           # Indonesian strings
+│   ├── constants/           # App colors, theme constants
+│   └── utils/               # Currency formatter, date utils, error handler
 │
 ├── models/                  # Data models
-│   ├── models.dart          # Category, Transaction, Account, Goal
+│   ├── models.dart          # Category, Transaction, Account, RecurringTransaction
 │   └── models.g.dart        # Hive type adapters (generated)
 │
 ├── providers/               # State management (Provider)
 │   ├── auth_provider.dart   # Authentication state
-│   ├── goal_provider.dart   # Goals management
-│   ├── settings_provider.dart   # App settings
-│   └── wallet_provider.dart     # Main financial data
-│
-├── repositories/            # Data layer
-│   └── hive_repository.dart # Local database operations
+│   └── wallet_provider.dart # Main financial data & recurring transactions
 │
 ├── screens/                 # App screens
 │   ├── home_screen.dart     # Main dashboard
-│   ├── search_screen.dart   # Transaction search
-│   ├── manage_accounts_screen.dart  # Account management
-│   └── manage_categories_screen.dart # Category management
+│   ├── manage_accounts_screen.dart    # Account management
+│   ├── manage_categories_screen.dart  # Category management
+│   └── manage_recurring_screen.dart   # Recurring transactions management
 │
 ├── services/                # Business logic
-│   ├── drive_backup_service.dart    # Google Drive operations
-│   └── excel_service.dart           # Excel export
+│   └── drive_backup_service.dart    # Google Drive operations
 │
 ├── widgets/                 # Reusable UI components
-│   ├── common/              # Shared widgets
-│   ├── dialogs/             # Form dialogs
-│   ├── donut_chart.dart     # Pie chart widget
+│   ├── common/              # Shared widgets (icon buttons, etc.)
+│   ├── dialogs/             # Form dialogs (add transaction, budget, recurring)
 │   ├── goal/                # Goal-related widgets
-│   ├── home/                # Home screen widgets
-│   └── transaction_list.dart # Transaction list
+│   ├── home/                # Home screen widgets (header, chart, FABs)
+│   └── transaction_list.dart # Transaction list with swipe-to-delete
 │
 └── main.dart                # App entry point
 ```
@@ -167,15 +156,15 @@ lib/
 
 | Category | Technology |
 |----------|------------|
-| **Framework** | Flutter 3.10+ |
-| **Language** | Dart 3.10+ |
+| **Framework** | Flutter 3.38+ |
+| **Language** | Dart 3.8+ |
 | **State Management** | Provider |
 | **Local Database** | Hive |
 | **Authentication** | Firebase Auth + Google Sign-In |
 | **Cloud Backup** | Google Drive API |
 | **Export** | Excel (xlsx) |
 | **Security** | flutter_secure_storage |
-| **Localization** | Flutter Intl (ARB) |
+| **Error Handling** | Custom ErrorHandler with FlutterError |
 
 ### Dependencies
 

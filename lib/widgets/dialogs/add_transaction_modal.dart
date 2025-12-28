@@ -35,7 +35,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
     super.initState();
     if (widget.editItem != null) {
       String amt = widget.editItem!.amount.toString();
-      if (amt.endsWith(".0")) amt = amt.substring(0, amt.length - 2);
+      if (amt.endsWith('.0')) amt = amt.substring(0, amt.length - 2);
       _inputAmount = amt;
       _selectedCategoryId = widget.editItem!.categoryId;
       _selectedAccountId = widget.editItem!.accountId;
@@ -134,13 +134,13 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
   String _formatDateDisplay(DateTime d) {
     final now = DateTime.now();
     if (d.year == now.year && d.month == now.month && d.day == now.day) {
-      return "Hari Ini";
+      return 'Hari Ini';
     }
     const months = [
-      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-      "Jul", "Ags", "Sep", "Okt", "Nov", "Des"
+      'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+      'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'
     ];
-    return "${d.day} ${months[d.month - 1]} ${d.year}";
+    return '${d.day} ${months[d.month - 1]} ${d.year}';
   }
 
   @override
@@ -187,10 +187,10 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                 children: [
                   Text(
                     widget.editItem != null
-                        ? "Edit"
+                        ? 'Edit'
                         : (widget.type == TransactionType.expense
-                            ? "Pengeluaran"
-                            : "Pemasukan"),
+                            ? 'Pengeluaran'
+                            : 'Pemasukan'),
                     style: TextStyle(
                       color: Colors.grey[500],
                       fontSize: 14,
@@ -201,7 +201,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                   const SizedBox(height: 5),
                   FittedBox(
                     child: Text(
-                      "Rp $_inputAmount",
+                      'Rp $_inputAmount',
                       style: TextStyle(
                         color: color,
                         fontSize: 48,
@@ -364,7 +364,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
               controller: _noteController,
               style: TextStyle(color: textColor),
               decoration: InputDecoration(
-                hintText: "Tambah catatan...",
+                hintText: 'Tambah catatan...',
                 hintStyle: TextStyle(color: Colors.grey[400]),
                 prefixIcon: Icon(Icons.edit_note, color: Colors.grey[400]),
                 filled: true,
@@ -446,7 +446,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                 ),
                 onPressed: _selectedCategoryId != null ? _submit : null,
                 child: const Text(
-                  "SIMPAN TRANSAKSI",
+                  'SIMPAN TRANSAKSI',
                   style: TextStyle(
                     color: Colors.white,
                     fontWeight: FontWeight.bold,

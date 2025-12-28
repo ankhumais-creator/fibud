@@ -51,12 +51,12 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
       builder: (ctx) => AlertDialog(
         backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text("Hapus Kategori?", style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
+        title: Text('Hapus Kategori?', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
         content: Text("Yakin ingin menghapus '${category.name}'?", style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("BATAL", style: TextStyle(color: Colors.grey)),
+            child: const Text('BATAL', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -68,18 +68,18 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
               final messenger = ScaffoldMessenger.of(context);
               final navigator = Navigator.of(ctx);
               
-              bool success = await widget.provider.deleteCategory(category.id);
+              final bool success = await widget.provider.deleteCategory(category.id);
               navigator.pop();
               if (!success) {
                 messenger.showSnackBar(
                   const SnackBar(
-                    content: Text("Gagal: Kategori ini sedang digunakan di transaksi!"),
+                    content: Text('Gagal: Kategori ini sedang digunakan di transaksi!'),
                     backgroundColor: Colors.redAccent,
                   ),
                 );
               }
             },
-            child: const Text("HAPUS", style: TextStyle(color: Colors.white)),
+            child: const Text('HAPUS', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -94,7 +94,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text("Kelola Kategori", style: TextStyle(color: textColor, fontWeight: FontWeight.w800)),
+        title: Text('Kelola Kategori', style: TextStyle(color: textColor, fontWeight: FontWeight.w800)),
         backgroundColor: Theme.of(context).cardColor,
         elevation: 0,
         centerTitle: true,
@@ -107,8 +107,8 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
           indicatorWeight: 3,
           labelStyle: const TextStyle(fontWeight: FontWeight.bold),
           tabs: const [
-            Tab(text: "Pengeluaran"),
-            Tab(text: "Pemasukan"),
+            Tab(text: 'Pengeluaran'),
+            Tab(text: 'Pemasukan'),
           ],
         ),
       ),
@@ -122,7 +122,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: isDark ? Colors.white : const Color(0xFF2D3436),
         icon: Icon(Icons.add, color: isDark ? Colors.black : Colors.white),
-        label: Text("Kategori Baru", style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.bold)),
+        label: Text('Kategori Baru', style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.bold)),
         onPressed: () {
           final type = _tabController.index == 0 ? TransactionType.expense : TransactionType.income;
           _showCategoryDialog(type: type);
@@ -144,7 +144,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
           children: [
             Icon(Icons.category_outlined, size: 60, color: Colors.grey[isDark ? 700 : 300]),
             const SizedBox(height: 10),
-            Text("Belum ada kategori", style: TextStyle(color: Colors.grey[isDark ? 600 : 400])),
+            Text('Belum ada kategori', style: TextStyle(color: Colors.grey[isDark ? 600 : 400])),
           ],
         ),
       );
@@ -180,8 +180,8 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
             ),
             title: Text(cat.name, style: TextStyle(fontWeight: FontWeight.bold, color: textColor)),
             subtitle: cat.budget > 0 
-              ? Text("Budget: Rp ${cat.budget.toInt()}", style: const TextStyle(fontSize: 12, color: Colors.green))
-              : const Text("Tidak ada batas budget", style: TextStyle(fontSize: 12, color: Colors.grey)),
+              ? Text('Budget: Rp ${cat.budget.toInt()}', style: const TextStyle(fontSize: 12, color: Colors.green))
+              : const Text('Tidak ada batas budget', style: TextStyle(fontSize: 12, color: Colors.grey)),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -309,7 +309,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          widget.existingCategory == null ? "Kategori Baru" : "Edit Kategori",
+                          widget.existingCategory == null ? 'Kategori Baru' : 'Edit Kategori',
                           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: textColor),
                         ),
                         IconButton(
@@ -320,12 +320,12 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                     ),
                     const SizedBox(height: 20),
                     
-                    _buildLabel("Nama Kategori", textColor),
+                    _buildLabel('Nama Kategori', textColor),
                     TextField(
                       controller: _nameController,
                       style: TextStyle(color: textColor),
                       decoration: InputDecoration(
-                        hintText: "Contoh: Jajan Sore",
+                        hintText: 'Contoh: Jajan Sore',
                         hintStyle: TextStyle(color: Colors.grey[500]),
                         filled: true,
                         fillColor: inputColor,
@@ -336,14 +336,14 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                     const SizedBox(height: 16),
 
                     if (widget.initialType == TransactionType.expense) ...[
-                      _buildLabel("Batas Anggaran (Opsional)", textColor),
+                      _buildLabel('Batas Anggaran (Opsional)', textColor),
                       TextField(
                         controller: _budgetController,
                         keyboardType: TextInputType.number,
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         style: TextStyle(color: textColor),
                         decoration: InputDecoration(
-                          hintText: "Rp 0 (Tidak terbatas)",
+                          hintText: 'Rp 0 (Tidak terbatas)',
                           hintStyle: TextStyle(color: Colors.grey[500]),
                           filled: true,
                           fillColor: inputColor,
@@ -354,7 +354,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                       const SizedBox(height: 16),
                     ],
 
-                    _buildLabel("Pilih Warna", textColor),
+                    _buildLabel('Pilih Warna', textColor),
                     Wrap(
                       spacing: 12,
                       runSpacing: 12,
@@ -381,7 +381,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                     ),
                     const SizedBox(height: 16),
 
-                    _buildLabel("Pilih Ikon", textColor),
+                    _buildLabel('Pilih Ikon', textColor),
                     Container(
                       height: 140,
                       decoration: BoxDecoration(
@@ -432,7 +432,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: _save,
-                  child: Text("SIMPAN KATEGORI", style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  child: Text('SIMPAN KATEGORI', style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1)),
                 ),
               ),
             ),

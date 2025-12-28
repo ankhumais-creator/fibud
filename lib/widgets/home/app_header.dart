@@ -86,7 +86,7 @@ class AppHeader extends StatelessWidget {
               Icon(Icons.account_balance_wallet, size: 18, color: iconColor),
               const SizedBox(width: 8),
               Text(
-                "Semua",
+                'Semua',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   fontSize: 14,
@@ -101,7 +101,7 @@ class AppHeader extends StatelessWidget {
             DropdownMenuItem(
               value: 'all',
               child: Text(
-                "Semua Dompet",
+                'Semua Dompet',
                 style: TextStyle(fontSize: 14, color: iconColor),
               ),
             ),

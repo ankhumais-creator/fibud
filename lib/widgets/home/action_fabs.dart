@@ -25,14 +25,14 @@ class ActionFabs extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
           AnimatedFab(
-            label: "Keluar",
+            label: 'Keluar',
             amount: provider.totalExpense,
             color: AppColors.expense,
             icon: Icons.remove,
             onTap: () => onAddTransaction(TransactionType.expense),
           ),
           AnimatedFab(
-            label: "Masuk",
+            label: 'Masuk',
             amount: provider.totalIncome,
             color: AppColors.income,
             icon: Icons.add,

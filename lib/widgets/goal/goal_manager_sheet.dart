@@ -73,14 +73,14 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
         backgroundColor: isDark ? const Color(0xFF2D3436) : Colors.white,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
         title: Text(
-          "Kelola Target",
+          'Kelola Target',
           style: TextStyle(color: isDark ? Colors.white : Colors.black),
         ),
         content: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              "Pilih aksi yang ingin dilakukan:",
+              'Pilih aksi yang ingin dilakukan:',
               style: TextStyle(
                 color: isDark ? Colors.grey[400] : Colors.grey[600],
               ),
@@ -90,7 +90,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
               width: double.infinity,
               child: ElevatedButton.icon(
                 icon: const Icon(Icons.add_task, size: 18),
-                label: const Text("Buat Target Baru"),
+                label: const Text('Buat Target Baru'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: AppColors.primary,
                   foregroundColor: Colors.white,
@@ -110,7 +110,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
               width: double.infinity,
               child: OutlinedButton.icon(
                 icon: const Icon(Icons.delete_outline, size: 18),
-                label: const Text("Hapus Target"),
+                label: const Text('Hapus Target'),
                 style: OutlinedButton.styleFrom(
                   foregroundColor: Colors.redAccent,
                   side: const BorderSide(color: Colors.redAccent),
@@ -130,7 +130,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
+            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
           ),
         ],
       ),
@@ -150,13 +150,13 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                 color: Colors.redAccent, size: 28),
             const SizedBox(width: 10),
             Text(
-              "Hapus Target?",
+              'Hapus Target?',
               style: TextStyle(color: isDark ? Colors.white : Colors.black),
             ),
           ],
         ),
         content: Text(
-          "Target \"${widget.provider.goalName}\" akan dihapus beserta semua progressnya. Tindakan ini tidak dapat dibatalkan.",
+          'Target "${widget.provider.goalName}" akan dihapus beserta semua progressnya. Tindakan ini tidak dapat dibatalkan.',
           style: TextStyle(
             color: isDark ? Colors.grey[400] : Colors.grey[600],
           ),
@@ -164,7 +164,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
+            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -180,13 +180,13 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
               Navigator.of(context).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text("Target berhasil dihapus"),
+                  content: Text('Target berhasil dihapus'),
                   backgroundColor: Colors.redAccent,
                   behavior: SnackBarBehavior.floating,
                 ),
               );
             },
-            child: const Text("Ya, Hapus",
+            child: const Text('Ya, Hapus',
                 style: TextStyle(color: Colors.white)),
           ),
         ],
@@ -208,7 +208,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
           children: [
             const Icon(Icons.add_task, color: AppColors.primary),
             const SizedBox(width: 10),
-            Text("Target Baru",
+            Text('Target Baru',
                 style: TextStyle(color: isDark ? Colors.white : Colors.black)),
           ],
         ),
@@ -219,8 +219,8 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
               controller: newNameController,
               style: TextStyle(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
-                labelText: "Nama Target",
-                hintText: "Contoh: iPhone 16 Pro",
+                labelText: 'Nama Target',
+                hintText: 'Contoh: iPhone 16 Pro',
                 labelStyle: TextStyle(
                   color: isDark ? Colors.grey[400] : Colors.grey[600],
                 ),
@@ -242,8 +242,8 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
               keyboardType: TextInputType.number,
               style: TextStyle(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
-                labelText: "Target Jumlah (Rp)",
-                hintText: "Contoh: 25000000",
+                labelText: 'Target Jumlah (Rp)',
+                hintText: 'Contoh: 25000000',
                 labelStyle: TextStyle(
                   color: isDark ? Colors.grey[400] : Colors.grey[600],
                 ),
@@ -264,7 +264,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("Batal", style: TextStyle(color: Colors.grey)),
+            child: const Text('Batal', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -286,14 +286,14 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text("Target baru \"$name\" berhasil dibuat! 🎯"),
+                    content: Text('Target baru "$name" berhasil dibuat! 🎯'),
                     backgroundColor: AppColors.primary,
                     behavior: SnackBarBehavior.floating,
                   ),
                 );
               }
             },
-            child: const Text("Buat Target",
+            child: const Text('Buat Target',
                 style: TextStyle(color: Colors.white)),
           ),
         ],
@@ -359,7 +359,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          "Kelola Target",
+                          'Kelola Target',
                           style: TextStyle(
                             fontSize: 20,
                             fontWeight: FontWeight.bold,
@@ -368,8 +368,8 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                         ),
                         Text(
                           isComplete
-                              ? "🎉 Target tercapai!"
-                              : "${(progress * 100).toInt()}% tercapai",
+                              ? '🎉 Target tercapai!'
+                              : '${(progress * 100).toInt()}% tercapai',
                           style: TextStyle(
                             fontSize: 13,
                             color: progressColor,
@@ -414,7 +414,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
               // Quick Add Savings Section
               if (!isComplete && !_isEditing) ...[
                 Text(
-                  "Tambah Setoran",
+                  'Tambah Setoran',
                   style: TextStyle(
                     fontSize: 14,
                     fontWeight: FontWeight.bold,
@@ -432,7 +432,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                           color: isDark ? Colors.white : Colors.black,
                         ),
                         decoration: InputDecoration(
-                          hintText: "Masukkan jumlah...",
+                          hintText: 'Masukkan jumlah...',
                           hintStyle: TextStyle(color: Colors.grey[500]),
                           filled: true,
                           fillColor: isDark
@@ -446,7 +446,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                             horizontal: 16,
                             vertical: 14,
                           ),
-                          prefixText: "Rp ",
+                          prefixText: 'Rp ',
                           prefixStyle: TextStyle(
                             color: isDark ? Colors.grey[400] : Colors.grey[600],
                           ),
@@ -472,7 +472,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  "💡 Gunakan angka negatif untuk mengurangi",
+                  '💡 Gunakan angka negatif untuk mengurangi',
                   style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                 ),
                 const SizedBox(height: 20),
@@ -485,7 +485,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                     child: OutlinedButton.icon(
                       onPressed: _resetGoal,
                       icon: const Icon(Icons.refresh, size: 18),
-                      label: const Text("Target Baru"),
+                      label: const Text('Target Baru'),
                       style: OutlinedButton.styleFrom(
                         foregroundColor: Colors.orange,
                         side: const BorderSide(color: Colors.orange),
@@ -501,7 +501,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                     child: ElevatedButton.icon(
                       onPressed: () => Navigator.of(context).pop(),
                       icon: const Icon(Icons.check, size: 18),
-                      label: const Text("Selesai"),
+                      label: const Text('Selesai'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppColors.primary,
                         foregroundColor: Colors.white,
@@ -541,7 +541,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    "${CurrencyFormatter.format(widget.provider.goalSavedAmount)} / ${CurrencyFormatter.format(widget.provider.goalTargetAmount)}",
+                    '${CurrencyFormatter.format(widget.provider.goalSavedAmount)} / ${CurrencyFormatter.format(widget.provider.goalTargetAmount)}',
                     style: TextStyle(
                       fontSize: 13,
                       color: isDark ? Colors.grey[400] : Colors.grey[600],
@@ -557,7 +557,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                 borderRadius: BorderRadius.circular(20),
               ),
               child: Text(
-                "${(widget.provider.goalProgress * 100).toInt()}%",
+                '${(widget.provider.goalProgress * 100).toInt()}%',
                 style: TextStyle(
                   fontSize: 14,
                   fontWeight: FontWeight.bold,
@@ -582,12 +582,12 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              "Sisa: ${CurrencyFormatter.format((widget.provider.goalTargetAmount - widget.provider.goalSavedAmount).abs())}",
+              'Sisa: ${CurrencyFormatter.format((widget.provider.goalTargetAmount - widget.provider.goalSavedAmount).abs())}',
               style: TextStyle(fontSize: 11, color: Colors.grey[500]),
             ),
             if (widget.provider.goalProgress >= 1.0)
               const Text(
-                "🎉 Selamat!",
+                '🎉 Selamat!',
                 style: TextStyle(fontSize: 11, color: AppColors.goalGold),
               ),
           ],
@@ -603,7 +603,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
           controller: _nameController,
           style: TextStyle(color: isDark ? Colors.white : Colors.black),
           decoration: InputDecoration(
-            labelText: "Nama Target",
+            labelText: 'Nama Target',
             labelStyle: TextStyle(
               color: isDark ? Colors.grey[400] : Colors.grey[600],
             ),
@@ -623,7 +623,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
           keyboardType: TextInputType.number,
           style: TextStyle(color: isDark ? Colors.white : Colors.black),
           decoration: InputDecoration(
-            labelText: "Target Jumlah (Rp)",
+            labelText: 'Target Jumlah (Rp)',
             labelStyle: TextStyle(
               color: isDark ? Colors.grey[400] : Colors.grey[600],
             ),
@@ -649,7 +649,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                 borderRadius: BorderRadius.circular(12),
               ),
             ),
-            child: const Text("Simpan Perubahan",
+            child: const Text('Simpan Perubahan',
                 style: TextStyle(color: Colors.white)),
           ),
         ),

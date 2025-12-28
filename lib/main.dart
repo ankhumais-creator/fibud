@@ -105,7 +105,7 @@ class _FiBudAppState extends State<FiBudApp> {
                 const CircularProgressIndicator(color: Color(0xFF6C5CE7)),
                 const SizedBox(height: 20),
                 Text(
-                  "Memuat data...",
+                  'Memuat data...',
                   style: TextStyle(color: Colors.grey[600], fontSize: 14),
                 ),
               ],
@@ -130,7 +130,7 @@ class _FiBudAppState extends State<FiBudApp> {
                   const Icon(Icons.error_outline, size: 64, color: Color(0xFFFF7675)),
                   const SizedBox(height: 20),
                   const Text(
-                    "Gagal Memuat Aplikasi",
+                    'Gagal Memuat Aplikasi',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),

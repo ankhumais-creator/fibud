@@ -20,7 +20,7 @@ class ExportDialog {
                 borderRadius: BorderRadius.circular(20),
               ),
               title: Text(
-                "Ekspor Data Excel",
+                'Ekspor Data Excel',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
@@ -30,7 +30,7 @@ class ExportDialog {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    "Pilih Bulan dan Tahun data yang ingin diunduh:",
+                    'Pilih Bulan dan Tahun data yang ingin diunduh:',
                     style: TextStyle(color: Colors.grey),
                   ),
                   const SizedBox(height: 20),
@@ -47,8 +47,8 @@ class ExportDialog {
                         ),
                         items: List.generate(12, (index) {
                           const months = [
-                            "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-                            "Jul", "Ags", "Sep", "Okt", "Nov", "Des"
+                            'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+                            'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'
                           ];
                           return DropdownMenuItem(
                             value: index + 1,
@@ -67,7 +67,7 @@ class ExportDialog {
                           fontWeight: FontWeight.bold,
                         ),
                         items: List.generate(5, (index) {
-                          int year = DateTime.now().year - 2 + index;
+                          final int year = DateTime.now().year - 2 + index;
                           return DropdownMenuItem(
                             value: year,
                             child: Text(year.toString()),
@@ -84,13 +84,13 @@ class ExportDialog {
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
                   child: const Text(
-                    "BATAL",
+                    'BATAL',
                     style: TextStyle(color: Colors.grey),
                   ),
                 ),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.table_chart, size: 18),
-                  label: const Text("EXPORT EXCEL"),
+                  label: const Text('EXPORT EXCEL'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.success,
                     foregroundColor: Colors.white,
@@ -114,7 +114,7 @@ class ExportDialog {
                               ),
                             ),
                             SizedBox(width: 12),
-                            Text("Membuat file Excel..."),
+                            Text('Membuat file Excel...'),
                           ],
                         ),
                         backgroundColor: AppColors.primary,
@@ -134,7 +134,7 @@ class ExportDialog {
                       messenger.clearSnackBars();
                       messenger.showSnackBar(
                         const SnackBar(
-                          content: Text("File Excel berhasil dibuat & dibuka!"),
+                          content: Text('File Excel berhasil dibuat & dibuka!'),
                           backgroundColor: AppColors.success,
                           behavior: SnackBarBehavior.floating,
                         ),
@@ -143,7 +143,7 @@ class ExportDialog {
                       messenger.clearSnackBars();
                       messenger.showSnackBar(
                         const SnackBar(
-                          content: Text("Gagal membuat file Excel"),
+                          content: Text('Gagal membuat file Excel'),
                           backgroundColor: Colors.redAccent,
                           behavior: SnackBarBehavior.floating,
                         ),

@@ -16,7 +16,7 @@ void main() {
                 children: [
                   Icon(Icons.receipt_long, size: 48),
                   SizedBox(height: 12),
-                  Text("Tidak ada transaksi"),
+                  Text('Tidak ada transaksi'),
                 ],
               ),
             ),
@@ -355,7 +355,7 @@ void main() {
             body: Container(
               height: 50,
               width: 50,
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 color: Colors.red,
                 shape: BoxShape.circle,
               ),
@@ -496,7 +496,7 @@ void main() {
     });
 
     test('month names are correct', () {
-      const months = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Ags", "Sep", "Okt", "Nov", "Des"];
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Ags', 'Sep', 'Okt', 'Nov', 'Des'];
       expect(months[0], 'Jan');
       expect(months[4], 'Mei');
       expect(months[11], 'Des');

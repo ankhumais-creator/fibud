@@ -19,7 +19,7 @@ class BudgetDialog {
       builder: (ctx) => AlertDialog(
         backgroundColor: Theme.of(context).cardColor,
         title: Text(
-          "Set Anggaran: ${category.name}",
+          'Set Anggaran: ${category.name}',
           style: TextStyle(
             color: Theme.of(context).colorScheme.onSurface,
           ),
@@ -29,8 +29,8 @@ class BudgetDialog {
           keyboardType: TextInputType.number,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           decoration: InputDecoration(
-            labelText: "Batas Anggaran Bulanan (Rp)",
-            hintText: "Contoh: 1000000",
+            labelText: 'Batas Anggaran Bulanan (Rp)',
+            hintText: 'Contoh: 1000000',
             hintStyle: TextStyle(color: Colors.grey[600]),
             enabledBorder: OutlineInputBorder(
               borderSide: BorderSide(
@@ -45,7 +45,7 @@ class BudgetDialog {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("BATAL", style: TextStyle(color: Colors.grey)),
+            child: const Text('BATAL', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             onPressed: () {
@@ -53,7 +53,7 @@ class BudgetDialog {
               provider.setCategoryBudget(category.id, val);
               Navigator.pop(ctx);
             },
-            child: const Text("SIMPAN"),
+            child: const Text('SIMPAN'),
           ),
         ],
       ),

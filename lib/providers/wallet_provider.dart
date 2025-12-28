@@ -50,7 +50,7 @@ class WalletProvider extends ChangeNotifier {
   double _goalSavedAmount = 0;
 
   bool get hasGoal => _goalName != null && _goalName!.isNotEmpty && _goalTargetAmount > 0;
-  String get goalName => _goalName ?? "";
+  String get goalName => _goalName ?? '';
   double get goalTargetAmount => _goalTargetAmount;
   double get goalSavedAmount => _goalSavedAmount;
   double get goalProgress => _goalTargetAmount > 0 ? (_goalSavedAmount / _goalTargetAmount).clamp(0.0, 1.0) : 0.0;
@@ -60,7 +60,7 @@ class WalletProvider extends ChangeNotifier {
     if (target != null) _goalTargetAmount = target;
     if (saved != null) _goalSavedAmount = saved;
     
-    _settingsBox.put('goalName', _goalName ?? "");
+    _settingsBox.put('goalName', _goalName ?? '');
     _settingsBox.put('goalTarget', _goalTargetAmount);
     _settingsBox.put('goalSaved', _goalSavedAmount);
     notifyListeners();
@@ -71,7 +71,7 @@ class WalletProvider extends ChangeNotifier {
     _goalTargetAmount = 0;
     _goalSavedAmount = 0;
     
-    _settingsBox.put('goalName', "");
+    _settingsBox.put('goalName', '');
     _settingsBox.put('goalTarget', 0.0);
     _settingsBox.put('goalSaved', 0.0);
     notifyListeners();
@@ -145,23 +145,23 @@ class WalletProvider extends ChangeNotifier {
       case DateFilterMode.weekly:
         final startOfWeek = _selectedDate.subtract(Duration(days: _selectedDate.weekday - 1));
         final endOfWeek = startOfWeek.add(const Duration(days: 6));
-        return "${startOfWeek.day}-${endOfWeek.day} ${_getMonthName(_selectedDate.month)}";
+        return '${startOfWeek.day}-${endOfWeek.day} ${_getMonthName(_selectedDate.month)}';
       case DateFilterMode.custom:
         if (_customStartDate != null && _customEndDate != null) {
-          return "${_customStartDate!.day}/${_customStartDate!.month} - ${_customEndDate!.day}/${_customEndDate!.month}";
+          return '${_customStartDate!.day}/${_customStartDate!.month} - ${_customEndDate!.day}/${_customEndDate!.month}';
         }
-        return "Pilih Tanggal";
+        return 'Pilih Tanggal';
     }
   }
 
   String get selectedMonthName {
-    return "${_getMonthName(_selectedDate.month)} ${_selectedDate.year}";
+    return '${_getMonthName(_selectedDate.month)} ${_selectedDate.year}';
   }
 
   String _getMonthName(int month) {
     const List<String> months = [
-      "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-      "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+      'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+      'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
     ];
     return months[month - 1];
   }
@@ -192,7 +192,7 @@ class WalletProvider extends ChangeNotifier {
     _isDark = _settingsBox.get('isDark', defaultValue: false);
 
     // Load goal data (empty string = no goal)
-    final savedGoalName = _settingsBox.get('goalName', defaultValue: "");
+    final savedGoalName = _settingsBox.get('goalName', defaultValue: '');
     _goalName = savedGoalName.isEmpty ? null : savedGoalName;
     _goalTargetAmount = _settingsBox.get('goalTarget', defaultValue: 0.0);
     _goalSavedAmount = _settingsBox.get('goalSaved', defaultValue: 0.0);
@@ -230,10 +230,10 @@ class WalletProvider extends ChangeNotifier {
   // --- Calculations ---
 
   double get totalBalance {
-    double income = filteredTransactions
+    final double income = filteredTransactions
         .where((t) => getCategoryByIdOrNull(t.categoryId)?.type == TransactionType.income)
         .fold(0, (sum, item) => sum + item.amount);
-    double expense = filteredTransactions
+    final double expense = filteredTransactions
         .where((t) => getCategoryByIdOrNull(t.categoryId)?.type == TransactionType.expense)
         .fold(0, (sum, item) => sum + item.amount);
     return income - expense;
@@ -252,7 +252,7 @@ class WalletProvider extends ChangeNotifier {
   }
 
   Map<String, double> getExpensePerCategory() {
-    Map<String, double> data = {};
+    final Map<String, double> data = {};
     for (var tx in filteredTransactions) {
       final cat = getCategoryByIdOrNull(tx.categoryId);
       if (cat != null && cat.type == TransactionType.expense) {
@@ -439,7 +439,7 @@ class WalletProvider extends ChangeNotifier {
       targetList = filteredTransactions;
     }
 
-    String csv = "Tanggal;Akun;Kategori;Tipe;Nominal;Catatan\n";
+    String csv = 'Tanggal;Akun;Kategori;Tipe;Nominal;Catatan\n';
     
     final sortedList = List<TransactionItem>.from(targetList);
     sortedList.sort((a, b) => b.date.compareTo(a.date));
@@ -450,12 +450,12 @@ class WalletProvider extends ChangeNotifier {
       
       if (cat == null) continue;
       
-      final dateStr = "${tx.date.day}/${tx.date.month}/${tx.date.year}";
-      final typeStr = cat.type == TransactionType.expense ? "Pengeluaran" : "Pemasukan";
-      final noteStr = (tx.note ?? "-").replaceAll(';', ','); 
+      final dateStr = '${tx.date.day}/${tx.date.month}/${tx.date.year}';
+      final typeStr = cat.type == TransactionType.expense ? 'Pengeluaran' : 'Pemasukan';
+      final noteStr = (tx.note ?? '-').replaceAll(';', ','); 
       final amountStr = tx.amount.toInt().toString(); 
       
-      csv += "$dateStr;$typeStr;${acc.name};${cat.name};$amountStr;$noteStr\n";
+      csv += '$dateStr;$typeStr;${acc.name};${cat.name};$amountStr;$noteStr\n';
     }
     return csv;
   }

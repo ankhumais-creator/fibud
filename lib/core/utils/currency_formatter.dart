@@ -29,19 +29,19 @@ class CurrencyFormatter {
   /// Format amount to compact currency string (e.g., "1jt", "500rb")
   static String formatCompact(double amount) {
     if (amount >= 1000000) {
-      return "$_symbol ${(amount / 1000000).toStringAsFixed(1)}jt";
+      return '$_symbol ${(amount / 1000000).toStringAsFixed(1)}jt';
     } else if (amount >= 1000) {
-      return "$_symbol ${(amount / 1000).toStringAsFixed(0)}rb";
+      return '$_symbol ${(amount / 1000).toStringAsFixed(0)}rb';
     }
-    return "$_symbol ${amount.toInt()}";
+    return '$_symbol ${amount.toInt()}';
   }
 
   /// Format amount with sign indicator
   static String formatWithSign(double amount, {bool showPositive = true}) {
     final formatted = format(amount.abs());
     if (amount < 0) {
-      return "-$formatted";
+      return '-$formatted';
     }
-    return showPositive ? "+$formatted" : formatted;
+    return showPositive ? '+$formatted' : formatted;
   }
 }

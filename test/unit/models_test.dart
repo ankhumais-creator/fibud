@@ -26,7 +26,7 @@ void main() {
       expect(category.id, 'cat1');
       expect(category.name, 'Food');
       expect(category.icon.codePoint, Icons.restaurant.codePoint);
-      expect(category.color.value, Colors.red.value);
+      expect(category.color.toARGB32(), Colors.red.toARGB32());
       expect(category.type, TransactionType.expense);
       expect(category.budget, 500000);
     });

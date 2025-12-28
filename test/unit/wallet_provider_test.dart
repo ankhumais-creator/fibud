@@ -198,22 +198,22 @@ void main() {
   group('Goal Logic (calculated properties)', () {
     test('goalProgress clamps between 0 and 1', () {
       // Test case: saved more than target
-      final saved = 150000.0;
-      final target = 100000.0;
+      const saved = 150000.0;
+      const target = 100000.0;
       final progress = target > 0 ? (saved / target).clamp(0.0, 1.0) : 0.0;
       expect(progress, 1.0);
     });
 
     test('goalProgress returns 0 when target is 0', () {
-      final saved = 50000.0;
-      final target = 0.0;
+      const saved = 50000.0;
+      const target = 0.0;
       final progress = target > 0 ? (saved / target).clamp(0.0, 1.0) : 0.0;
       expect(progress, 0.0);
     });
 
     test('goalProgress calculates correctly', () {
-      final saved = 25000.0;
-      final target = 100000.0;
+      const saved = 25000.0;
+      const target = 100000.0;
       final progress = target > 0 ? (saved / target).clamp(0.0, 1.0) : 0.0;
       expect(progress, 0.25);
     });
@@ -322,7 +322,7 @@ void main() {
         TransactionItem(id: 't3', amount: 25000, date: DateTime.now(), categoryId: 'c2'),
       ];
       
-      Map<String, double> expensePerCategory = {};
+      final Map<String, double> expensePerCategory = {};
       for (var tx in transactions) {
         if (!expensePerCategory.containsKey(tx.categoryId)) {
           expensePerCategory[tx.categoryId] = 0;
@@ -337,18 +337,18 @@ void main() {
 
   group('Search Transactions Logic', () {
     test('search by empty query returns empty list', () {
-      final query = '';
+      const query = '';
       expect(query.isEmpty, isTrue);
     });
 
     test('search is case insensitive', () {
-      final query = 'MAKAN';
-      final note = 'makan siang';
+      const query = 'MAKAN';
+      const note = 'makan siang';
       expect(note.toLowerCase().contains(query.toLowerCase()), isTrue);
     });
 
     test('search matches amount', () {
-      final query = '50000';
+      const query = '50000';
       final amount = 50000.0.toInt().toString();
       expect(amount.contains(query), isTrue);
     });
@@ -356,7 +356,7 @@ void main() {
 
   group('CSV Generation Logic', () {
     test('CSV header format is correct', () {
-      const header = "Tanggal;Akun;Kategori;Tipe;Nominal;Catatan\n";
+      const header = 'Tanggal;Akun;Kategori;Tipe;Nominal;Catatan\n';
       expect(header.contains('Tanggal'), isTrue);
       expect(header.contains('Akun'), isTrue);
       expect(header.contains('Kategori'), isTrue);
@@ -367,12 +367,12 @@ void main() {
 
     test('date formatting for CSV', () {
       final date = DateTime(2024, 12, 25);
-      final dateStr = "${date.day}/${date.month}/${date.year}";
+      final dateStr = '${date.day}/${date.month}/${date.year}';
       expect(dateStr, '25/12/2024');
     });
 
     test('note sanitization removes semicolons', () {
-      final note = 'Test; with; semicolons';
+      const note = 'Test; with; semicolons';
       final sanitized = note.replaceAll(';', ',');
       expect(sanitized, 'Test, with, semicolons');
     });
@@ -397,8 +397,8 @@ void main() {
   group('Month Name Logic', () {
     test('returns correct month names in Indonesian', () {
       const months = [
-        "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-        "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
       ];
       
       expect(months[0], 'Januari');
@@ -409,7 +409,7 @@ void main() {
 
   group('Category Deletion Logic', () {
     test('prevents deletion if category is in use', () {
-      final categoryId = 'c1';
+      const categoryId = 'c1';
       final transactions = [
         TransactionItem(id: 't1', amount: 50000, date: DateTime.now(), categoryId: 'c1'),
       ];
@@ -419,7 +419,7 @@ void main() {
     });
 
     test('allows deletion if category is not in use', () {
-      final categoryId = 'c99';
+      const categoryId = 'c99';
       final transactions = [
         TransactionItem(id: 't1', amount: 50000, date: DateTime.now(), categoryId: 'c1'),
       ];
@@ -445,7 +445,7 @@ void main() {
       ];
       final transactions = <TransactionItem>[];
       
-      final accountId = 'acc2';
+      const accountId = 'acc2';
       final hasMultiple = accounts.length > 1;
       final isInUse = transactions.any((tx) => tx.accountId == accountId);
       

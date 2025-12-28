@@ -25,7 +25,7 @@ class GoalProvider extends ChangeNotifier {
     _settingsBox = await Hive.openBox('settings');
     
     // Load saved goal data
-    final savedGoalName = _settingsBox.get('goalName', defaultValue: "");
+    final savedGoalName = _settingsBox.get('goalName', defaultValue: '');
     _goalName = savedGoalName.isEmpty ? null : savedGoalName;
     _goalTargetAmount = _settingsBox.get('goalTarget', defaultValue: 0.0);
     _goalSavedAmount = _settingsBox.get('goalSaved', defaultValue: 0.0);
@@ -40,7 +40,7 @@ class GoalProvider extends ChangeNotifier {
     if (target != null) _goalTargetAmount = target;
     if (saved != null) _goalSavedAmount = saved;
     
-    _settingsBox.put('goalName', _goalName ?? "");
+    _settingsBox.put('goalName', _goalName ?? '');
     _settingsBox.put('goalTarget', _goalTargetAmount);
     _settingsBox.put('goalSaved', _goalSavedAmount);
     notifyListeners();

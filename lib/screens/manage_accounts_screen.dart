@@ -45,12 +45,12 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
       builder: (ctx) => AlertDialog(
         backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-        title: Text("Hapus Dompet?", style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
+        title: Text('Hapus Dompet?', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
         content: Text("Yakin ingin menghapus '${account.name}'?", style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text("BATAL", style: TextStyle(color: Colors.grey)),
+            child: const Text('BATAL', style: TextStyle(color: Colors.grey)),
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
@@ -61,18 +61,18 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
               final messenger = ScaffoldMessenger.of(context);
               final navigator = Navigator.of(ctx);
               
-              bool success = await widget.provider.deleteAccount(account.id);
+              final bool success = await widget.provider.deleteAccount(account.id);
               navigator.pop();
               if (!success) {
                 messenger.showSnackBar(
                   const SnackBar(
-                    content: Text("Gagal: Dompet ini sedang digunakan atau hanya tersisa 1!"),
+                    content: Text('Gagal: Dompet ini sedang digunakan atau hanya tersisa 1!'),
                     backgroundColor: Colors.redAccent,
                   ),
                 );
               }
             },
-            child: const Text("HAPUS", style: TextStyle(color: Colors.white)),
+            child: const Text('HAPUS', style: TextStyle(color: Colors.white)),
           ),
         ],
       ),
@@ -87,7 +87,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
     return Scaffold(
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       appBar: AppBar(
-        title: Text("Kelola Dompet", style: TextStyle(color: textColor, fontWeight: FontWeight.w800)),
+        title: Text('Kelola Dompet', style: TextStyle(color: textColor, fontWeight: FontWeight.w800)),
         backgroundColor: Theme.of(context).cardColor,
         elevation: 0,
         centerTitle: true,
@@ -97,7 +97,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
       floatingActionButton: FloatingActionButton.extended(
         backgroundColor: isDark ? Colors.white : const Color(0xFF2D3436),
         icon: Icon(Icons.add, color: isDark ? Colors.black : Colors.white),
-        label: Text("Dompet Baru", style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.bold)),
+        label: Text('Dompet Baru', style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.bold)),
         onPressed: () => _showAccountDialog(),
       ),
     );
@@ -116,7 +116,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
           children: [
             Icon(Icons.account_balance_wallet_outlined, size: 60, color: Colors.grey[isDark ? 700 : 300]),
             const SizedBox(height: 10),
-            Text("Belum ada dompet", style: TextStyle(color: Colors.grey[isDark ? 600 : 400])),
+            Text('Belum ada dompet', style: TextStyle(color: Colors.grey[isDark ? 600 : 400])),
           ],
         ),
       );
@@ -251,7 +251,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          widget.existingAccount == null ? "Dompet Baru" : "Edit Dompet",
+                          widget.existingAccount == null ? 'Dompet Baru' : 'Edit Dompet',
                           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: textColor),
                         ),
                         IconButton(
@@ -262,12 +262,12 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
                     ),
                     const SizedBox(height: 20),
                     
-                    _buildLabel("Nama Dompet", textColor),
+                    _buildLabel('Nama Dompet', textColor),
                     TextField(
                       controller: _nameController,
                       style: TextStyle(color: textColor),
                       decoration: InputDecoration(
-                        hintText: "Contoh: Bank BCA, GoPay",
+                        hintText: 'Contoh: Bank BCA, GoPay',
                         hintStyle: TextStyle(color: Colors.grey[500]),
                         filled: true,
                         fillColor: inputColor,
@@ -277,7 +277,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
                     ),
                     const SizedBox(height: 16),
 
-                    _buildLabel("Pilih Ikon", textColor),
+                    _buildLabel('Pilih Ikon', textColor),
                     Container(
                       height: 100,
                       decoration: BoxDecoration(
@@ -327,7 +327,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
                   ),
                   onPressed: _save,
-                  child: Text("SIMPAN DOMPET", style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1)),
+                  child: Text('SIMPAN DOMPET', style: TextStyle(color: isDark ? Colors.black : Colors.white, fontWeight: FontWeight.bold, letterSpacing: 1)),
                 ),
               ),
             ),

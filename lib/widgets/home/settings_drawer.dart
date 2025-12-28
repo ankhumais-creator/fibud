@@ -307,9 +307,9 @@ class SettingsDrawer extends StatelessWidget {
 
   String _getFilterModeName(DateFilterMode mode) {
     switch (mode) {
-      case DateFilterMode.monthly: return "Bulanan";
-      case DateFilterMode.weekly: return "Mingguan";
-      case DateFilterMode.custom: return "Rentang Kustom";
+      case DateFilterMode.monthly: return 'Bulanan';
+      case DateFilterMode.weekly: return 'Mingguan';
+      case DateFilterMode.custom: return 'Rentang Kustom';
     }
   }
 
@@ -663,16 +663,6 @@ class SettingsDrawer extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-
-  void _showComingSoonDialog(BuildContext context, String feature) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$feature akan segera hadir!'),
-        behavior: SnackBarBehavior.floating,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
       ),
     );
   }
@@ -1180,13 +1170,15 @@ class SettingsDrawer extends StatelessWidget {
         
         if (result.success && result.jsonData != null) {
           final importSuccess = await provider.importBackupData(result.jsonData!);
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(
-              content: Text(importSuccess ? 'Data berhasil dipulihkan!' : 'Gagal memulihkan data'),
-              backgroundColor: importSuccess ? const Color(0xFF00B894) : const Color(0xFFFF7675),
-              behavior: SnackBarBehavior.floating,
-            ),
-          );
+          if (context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(importSuccess ? 'Data berhasil dipulihkan!' : 'Gagal memulihkan data'),
+                backgroundColor: importSuccess ? const Color(0xFF00B894) : const Color(0xFFFF7675),
+                behavior: SnackBarBehavior.floating,
+              ),
+            );
+          }
         } else {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
