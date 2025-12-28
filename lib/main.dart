@@ -29,6 +29,8 @@ void main() async {
     Hive.registerAdapter(AccountAdapter());
     Hive.registerAdapter(CategoryAdapter());
     Hive.registerAdapter(TransactionItemAdapter());
+    Hive.registerAdapter(RecurringFrequencyAdapter());
+    Hive.registerAdapter(RecurringTransactionAdapter());
     
     // Initialize Firebase
     await Firebase.initializeApp();

@@ -145,6 +145,142 @@ class TransactionItem extends HiveObject {
   });
 }
 
+@HiveType(typeId: 4)
+enum RecurringFrequency {
+  @HiveField(0)
+  daily,
+  @HiveField(1)
+  weekly,
+  @HiveField(2)
+  monthly,
+  @HiveField(3)
+  yearly
+}
+
+@HiveType(typeId: 5)
+class RecurringTransaction extends HiveObject {
+  @HiveField(0)
+  final String id;
+  
+  @HiveField(1)
+  final String name;
+  
+  @HiveField(2)
+  final double amount;
+  
+  @HiveField(3)
+  final String categoryId;
+  
+  @HiveField(4)
+  final String accountId;
+  
+  @HiveField(5)
+  final String? note;
+  
+  @HiveField(6)
+  final RecurringFrequency frequency;
+  
+  @HiveField(7)
+  final DateTime startDate;
+  
+  @HiveField(8)
+  final DateTime? endDate;
+  
+  @HiveField(9)
+  DateTime lastGenerated;
+  
+  @HiveField(10)
+  bool isActive;
+
+  RecurringTransaction({
+    required this.id,
+    required this.name,
+    required this.amount,
+    required this.categoryId,
+    required this.accountId,
+    this.note,
+    required this.frequency,
+    required this.startDate,
+    this.endDate,
+    required this.lastGenerated,
+    this.isActive = true,
+  });
+
+  RecurringTransaction copyWith({
+    String? name,
+    double? amount,
+    String? categoryId,
+    String? accountId,
+    String? note,
+    RecurringFrequency? frequency,
+    DateTime? startDate,
+    DateTime? endDate,
+    DateTime? lastGenerated,
+    bool? isActive,
+  }) {
+    return RecurringTransaction(
+      id: id,
+      name: name ?? this.name,
+      amount: amount ?? this.amount,
+      categoryId: categoryId ?? this.categoryId,
+      accountId: accountId ?? this.accountId,
+      note: note ?? this.note,
+      frequency: frequency ?? this.frequency,
+      startDate: startDate ?? this.startDate,
+      endDate: endDate ?? this.endDate,
+      lastGenerated: lastGenerated ?? this.lastGenerated,
+      isActive: isActive ?? this.isActive,
+    );
+  }
+
+  /// Calculate the next occurrence date based on frequency
+  DateTime getNextOccurrence() {
+    DateTime next = lastGenerated;
+    switch (frequency) {
+      case RecurringFrequency.daily:
+        next = next.add(const Duration(days: 1));
+        break;
+      case RecurringFrequency.weekly:
+        next = next.add(const Duration(days: 7));
+        break;
+      case RecurringFrequency.monthly:
+        next = DateTime(next.year, next.month + 1, next.day);
+        break;
+      case RecurringFrequency.yearly:
+        next = DateTime(next.year + 1, next.month, next.day);
+        break;
+    }
+    return next;
+  }
+
+  /// Check if this recurring transaction is due
+  bool isDue() {
+    if (!isActive) return false;
+    if (endDate != null && DateTime.now().isAfter(endDate!)) return false;
+    
+    final nextOccurrence = getNextOccurrence();
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final nextDate = DateTime(nextOccurrence.year, nextOccurrence.month, nextOccurrence.day);
+    
+    return !nextDate.isAfter(today);
+  }
+
+  /// Get frequency label in Indonesian
+  String get frequencyLabel {
+    switch (frequency) {
+      case RecurringFrequency.daily:
+        return 'Harian';
+      case RecurringFrequency.weekly:
+        return 'Mingguan';
+      case RecurringFrequency.monthly:
+        return 'Bulanan';
+      case RecurringFrequency.yearly:
+        return 'Tahunan';
+    }
+  }
+}
+
 // Data Dummy Kategori - menggunakan factory constructor
 List<Category> get defaultCategories => [
   Category.create(id: 'c1', name: 'Makan', icon: Icons.restaurant, color: Colors.redAccent, type: TransactionType.expense),

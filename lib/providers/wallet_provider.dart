@@ -10,6 +10,7 @@ class WalletProvider extends ChangeNotifier {
   late Box<TransactionItem> _transactionsBox;
   late Box<Category> _categoriesBox;
   late Box<Account> _accountsBox;
+  late Box<RecurringTransaction> _recurringBox;
   late Box _settingsBox;
 
   bool _isInitialized = false;
@@ -85,6 +86,7 @@ class WalletProvider extends ChangeNotifier {
   // --- DATA GETTERS ---
   List<TransactionItem> get transactions => _transactionsBox.values.toList();
   List<Category> get categories => _categoriesBox.values.toList();
+  List<RecurringTransaction> get recurringTransactions => _recurringBox.values.toList();
   List<Account> get accounts => _accountsBox.values.toList();
   
   DateTime _selectedDate = DateTime.now();
@@ -183,6 +185,7 @@ class WalletProvider extends ChangeNotifier {
     _transactionsBox = await Hive.openBox<TransactionItem>('transactions');
     _categoriesBox = await Hive.openBox<Category>('categories');
     _accountsBox = await Hive.openBox<Account>('accounts');
+    _recurringBox = await Hive.openBox<RecurringTransaction>('recurring');
     _settingsBox = await Hive.openBox('settings');
 
     // Load theme preference
@@ -210,6 +213,9 @@ class WalletProvider extends ChangeNotifier {
         await _accountsBox.put(acc.id, acc);
       }
     }
+
+    // Process recurring transactions on app start
+    await processRecurringTransactions();
 
     // NOTE: Dummy transactions disabled for production
     // Uncomment below to generate sample data for testing
@@ -345,6 +351,76 @@ class WalletProvider extends ChangeNotifier {
     notifyListeners();
     return true;
   }
+
+  // --- RECURRING TRANSACTION CRUD ---
+
+  Future<void> addRecurring(RecurringTransaction recurring) async {
+    await _recurringBox.put(recurring.id, recurring);
+    notifyListeners();
+  }
+
+  Future<void> updateRecurring(RecurringTransaction recurring) async {
+    await _recurringBox.put(recurring.id, recurring);
+    notifyListeners();
+  }
+
+  Future<void> deleteRecurring(String id) async {
+    await _recurringBox.delete(id);
+    notifyListeners();
+  }
+
+  Future<void> toggleRecurringActive(String id) async {
+    final recurring = _recurringBox.get(id);
+    if (recurring != null) {
+      recurring.isActive = !recurring.isActive;
+      await recurring.save();
+      notifyListeners();
+    }
+  }
+
+  /// Process all due recurring transactions and generate actual transactions
+  Future<int> processRecurringTransactions() async {
+    int generatedCount = 0;
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+
+    for (var recurring in recurringTransactions) {
+      if (!recurring.isActive) continue;
+      if (recurring.endDate != null && today.isAfter(recurring.endDate!)) continue;
+
+      // Generate transactions for all missed occurrences
+      while (recurring.isDue()) {
+        final nextDate = recurring.getNextOccurrence();
+        
+        // Create the transaction
+        final tx = TransactionItem(
+          id: 'tx_${DateTime.now().millisecondsSinceEpoch}_$generatedCount',
+          amount: recurring.amount,
+          date: nextDate,
+          categoryId: recurring.categoryId,
+          accountId: recurring.accountId,
+          note: '[Auto] ${recurring.name}${recurring.note != null ? " - ${recurring.note}" : ""}',
+        );
+        
+        await _transactionsBox.put(tx.id, tx);
+        
+        // Update lastGenerated
+        recurring.lastGenerated = nextDate;
+        await recurring.save();
+        
+        generatedCount++;
+        
+        // Safety limit to prevent infinite loops
+        if (generatedCount > 100) break;
+      }
+    }
+
+    if (generatedCount > 0) {
+      notifyListeners();
+    }
+    
+    return generatedCount;
+  }
   
   // --- CSV GENERATOR ---
   
@@ -425,6 +501,19 @@ class WalletProvider extends ChangeNotifier {
         'id': acc.id,
         'name': acc.name,
         'iconCodePoint': acc.icon.codePoint,
+      }).toList(),
+      'recurringTransactions': recurringTransactions.map((rec) => {
+        'id': rec.id,
+        'name': rec.name,
+        'amount': rec.amount,
+        'categoryId': rec.categoryId,
+        'accountId': rec.accountId,
+        'note': rec.note,
+        'frequency': rec.frequency.index,
+        'startDate': rec.startDate.toIso8601String(),
+        'endDate': rec.endDate?.toIso8601String(),
+        'lastGenerated': rec.lastGenerated.toIso8601String(),
+        'isActive': rec.isActive,
       }).toList(),
       'settings': {
         'isDark': _isDark,
@@ -539,6 +628,30 @@ class WalletProvider extends ChangeNotifier {
             iconCodePoint: accData['iconCodePoint'] as int,
           );
           await _accountsBox.put(acc.id, acc);
+        }
+      }
+
+      // Import recurring transactions
+      final recList = data['recurringTransactions'] as List<dynamic>?;
+      if (recList != null) {
+        await _recurringBox.clear();
+        for (var recData in recList) {
+          final rec = RecurringTransaction(
+            id: recData['id'] as String,
+            name: recData['name'] as String,
+            amount: (recData['amount'] as num).toDouble(),
+            categoryId: recData['categoryId'] as String,
+            accountId: recData['accountId'] as String,
+            note: recData['note'] as String?,
+            frequency: RecurringFrequency.values[recData['frequency'] as int],
+            startDate: DateTime.parse(recData['startDate'] as String),
+            endDate: recData['endDate'] != null 
+                ? DateTime.parse(recData['endDate'] as String) 
+                : null,
+            lastGenerated: DateTime.parse(recData['lastGenerated'] as String),
+            isActive: recData['isActive'] as bool? ?? true,
+          );
+          await _recurringBox.put(rec.id, rec);
         }
       }
 

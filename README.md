@@ -41,6 +41,8 @@
 ### 🔍 Smart Features
 - **Search Transactions** - Quickly find any transaction
 - **Category Management** - Create custom expense/income categories with icons
+- **Budget Limits** - Set monthly budget limits per category
+- **Recurring Transactions** - Automatic transactions for salary, bills, subscriptions
 - **Date Filtering** - View transactions by date range
 - **Transaction History** - Complete history with swipe-to-delete
 
@@ -269,8 +271,8 @@ To add a new language:
 - [x] Excel export
 - [x] Dark mode
 - [x] Multi-language support
-- [ ] Recurring transactions
-- [ ] Budget limits per category
+- [x] Recurring transactions
+- [x] Budget limits per category
 - [ ] Widgets for home screen
 - [ ] Biometric authentication
 - [ ] Monthly/yearly reports

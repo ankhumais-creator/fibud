@@ -7,6 +7,7 @@ import '../../providers/auth_provider.dart';
 import '../../services/drive_backup_service.dart';
 import '../../screens/manage_accounts_screen.dart';
 import '../../screens/manage_categories_screen.dart';
+import '../../screens/manage_recurring_screen.dart';
 
 /// Right-side drawer menu with settings and options
 class SettingsDrawer extends StatelessWidget {
@@ -112,6 +113,19 @@ class SettingsDrawer extends StatelessWidget {
                       Navigator.pop(context);
                       Navigator.push(context, MaterialPageRoute(
                         builder: (_) => ManageAccountsScreen(provider: provider),
+                      ));
+                    },
+                  ),
+                  _buildMenuItem(
+                    context,
+                    icon: Icons.repeat,
+                    title: 'Transaksi Berulang',
+                    subtitle: 'Kelola transaksi otomatis',
+                    color: const Color(0xFF00CEC9),
+                    onTap: () {
+                      Navigator.pop(context);
+                      Navigator.push(context, MaterialPageRoute(
+                        builder: (_) => ManageRecurringScreen(provider: provider),
                       ));
                     },
                   ),
