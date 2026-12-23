@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/currency_formatter.dart';
 import '../../core/constants/app_colors.dart';
 import '../../providers/wallet_provider.dart';
 
@@ -78,7 +79,7 @@ class CreateGoalDialog {
                 keyboardType: TextInputType.number,
                 style: TextStyle(color: isDark ? Colors.white : Colors.black),
                 decoration: InputDecoration(
-                  labelText: 'Target Jumlah (Rp)',
+                  labelText: 'Target Jumlah (${CurrencyFormatter.symbol})',
                   hintText: 'Contoh: 10000000',
                   hintStyle: TextStyle(color: Colors.grey[500], fontSize: 13),
                   labelStyle: TextStyle(
@@ -113,7 +114,7 @@ class CreateGoalDialog {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        'Tentukan target yang realistis dan motivatif!',
+                        'Pilih target yang masuk akal biar semangat!',
                         style: TextStyle(
                           fontSize: 11,
                           color: Colors.blue[400],
@@ -152,7 +153,7 @@ class CreateGoalDialog {
                 onGoalCreated();
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Target "$name" berhasil dibuat! 🎯'),
+                    content: Text('Target "$name" sudah dibuat! 🎯'),
                     backgroundColor: AppColors.primary,
                     behavior: SnackBarBehavior.floating,
                   ),

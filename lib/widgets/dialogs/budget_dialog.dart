@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/currency_formatter.dart';
 import '../../models/models.dart';
 import '../../providers/wallet_provider.dart';
 
@@ -29,7 +30,7 @@ class BudgetDialog {
           keyboardType: TextInputType.number,
           style: TextStyle(color: Theme.of(context).colorScheme.onSurface),
           decoration: InputDecoration(
-            labelText: 'Batas Anggaran Bulanan (Rp)',
+            labelText: 'Batas Anggaran Bulanan (${CurrencyFormatter.symbol})',
             hintText: 'Contoh: 1000000',
             hintStyle: TextStyle(color: Colors.grey[600]),
             enabledBorder: OutlineInputBorder(

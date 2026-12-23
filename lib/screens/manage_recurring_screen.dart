@@ -100,7 +100,7 @@ class ManageRecurringScreen extends StatelessWidget {
             ),
             const SizedBox(height: 12),
             Text(
-              'Buat transaksi berulang untuk otomatis\nmencatat gaji, tagihan, atau langganan.',
+              'Bikin transaksi berulang, biar gaji,\ntagihan, dan langganan kecatat otomatis.',
               textAlign: TextAlign.center,
               style: TextStyle(
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.6),
@@ -155,7 +155,7 @@ class ManageRecurringScreen extends StatelessWidget {
           context: context,
           builder: (ctx) => AlertDialog(
             title: const Text('Hapus Transaksi Berulang?'),
-            content: Text('Yakin ingin menghapus "${recurring.name}"?'),
+            content: Text('Yakin mau hapus "${recurring.name}"?'),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx, false),
@@ -346,9 +346,7 @@ class ManageRecurringScreen extends StatelessWidget {
 
   String _formatNextDate(RecurringTransaction recurring) {
     if (!recurring.isActive) return 'Dijeda';
-    if (recurring.endDate != null && DateTime.now().isAfter(recurring.endDate!)) {
-      return 'Selesai';
-    }
+    if (!recurring.hasNext) return 'Selesai';
     
     final next = recurring.getNextOccurrence();
     final now = DateTime.now();
@@ -395,11 +393,11 @@ class ManageRecurringScreen extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Fitur ini memungkinkan Anda mengatur transaksi yang akan otomatis dicatat secara berkala.',
+              'Di sini kamu bisa bikin transaksi yang kecatat otomatis.',
               style: TextStyle(height: 1.5),
             ),
             SizedBox(height: 16),
-            Text('Contoh penggunaan:', style: TextStyle(fontWeight: FontWeight.bold)),
+            Text('Contohnya:', style: TextStyle(fontWeight: FontWeight.bold)),
             SizedBox(height: 8),
             Text('• Gaji bulanan'),
             Text('• Tagihan listrik/internet'),
@@ -407,7 +405,7 @@ class ManageRecurringScreen extends StatelessWidget {
             Text('• Uang saku mingguan'),
             SizedBox(height: 16),
             Text(
-              'Transaksi akan dibuat otomatis saat aplikasi dibuka pada atau setelah tanggal jatuh tempo.',
+              'Transaksinya kecatat waktu kamu buka aplikasi, pas tanggalnya atau sesudahnya.',
               style: TextStyle(fontSize: 12, fontStyle: FontStyle.italic),
             ),
           ],
@@ -415,7 +413,7 @@ class ManageRecurringScreen extends StatelessWidget {
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Mengerti'),
+            child: const Text('Oke'),
           ),
         ],
       ),

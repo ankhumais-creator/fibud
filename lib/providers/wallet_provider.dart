@@ -1,6 +1,9 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import '../models/models.dart';
+import '../services/cadangan.dart';
 
 // Enum for date filter mode
 enum DateFilterMode { monthly, weekly, custom }
@@ -106,7 +109,8 @@ class WalletProvider extends ChangeNotifier {
     }).toList();
   }
 
-  bool _matchesDateFilter(DateTime date) {
+  bool _matchesDateFilter(DateTime waktu) {
+    final date = DateUtils.dateOnly(waktu);
     switch (_dateFilterMode) {
       case DateFilterMode.monthly:
         return _isSameMonth(date);
@@ -114,18 +118,16 @@ class WalletProvider extends ChangeNotifier {
         return _isSameWeek(date);
       case DateFilterMode.custom:
         if (_customStartDate == null || _customEndDate == null) return _isSameMonth(date);
-        return date.isAfter(_customStartDate!.subtract(const Duration(days: 1))) &&
-               date.isBefore(_customEndDate!.add(const Duration(days: 1)));
+        return !date.isBefore(DateUtils.dateOnly(_customStartDate!)) &&
+               !date.isAfter(DateUtils.dateOnly(_customEndDate!));
     }
   }
 
-  bool _isSameWeek(DateTime date) {
-    final now = _selectedDate;
-    final startOfWeek = now.subtract(Duration(days: now.weekday - 1));
-    final endOfWeek = startOfWeek.add(const Duration(days: 6));
-    return date.isAfter(startOfWeek.subtract(const Duration(days: 1))) &&
-           date.isBefore(endOfWeek.add(const Duration(days: 1)));
-  }
+  DateTime get _startOfWeek =>
+      DateUtils.addDaysToDate(_selectedDate, 1 - _selectedDate.weekday);
+
+  bool _isSameWeek(DateTime date) =>
+      !date.isBefore(_startOfWeek) && !date.isAfter(DateUtils.addDaysToDate(_startOfWeek, 6));
 
   // Set date filter mode
   void setDateFilter(DateFilterMode mode, {DateTime? startDate, DateTime? endDate}) {
@@ -143,15 +145,28 @@ class WalletProvider extends ChangeNotifier {
       case DateFilterMode.monthly:
         return selectedMonthName;
       case DateFilterMode.weekly:
-        final startOfWeek = _selectedDate.subtract(Duration(days: _selectedDate.weekday - 1));
-        final endOfWeek = startOfWeek.add(const Duration(days: 6));
-        return '${startOfWeek.day}-${endOfWeek.day} ${_getMonthName(_selectedDate.month)}';
+        final start = _startOfWeek;
+        final end = DateUtils.addDaysToDate(start, 6);
+        return start.month == end.month
+            ? '${start.day}-${end.day} ${_getMonthName(end.month)}'
+            : '${start.day} ${_getMonthName(start.month)} - ${end.day} ${_getMonthName(end.month)}';
       case DateFilterMode.custom:
         if (_customStartDate != null && _customEndDate != null) {
           return '${_customStartDate!.day}/${_customStartDate!.month} - ${_customEndDate!.day}/${_customEndDate!.month}';
         }
         return 'Pilih Tanggal';
     }
+  }
+
+  /// Label saldo di tengah grafik: saldonya hanya untuk periode yang sedang disaring.
+  String get balanceLabel {
+    if (_dateFilterMode == DateFilterMode.custom && _customStartDate != null && _customEndDate != null) {
+      final today = DateTime.now();
+      if (DateUtils.isSameDay(_customStartDate, today) && DateUtils.isSameDay(_customEndDate, today)) {
+        return 'Saldo hari ini';
+      }
+    }
+    return 'Saldo $dateFilterLabel';
   }
 
   String get selectedMonthName {
@@ -188,18 +203,7 @@ class WalletProvider extends ChangeNotifier {
     _recurringBox = await Hive.openBox<RecurringTransaction>('recurring');
     _settingsBox = await Hive.openBox('settings');
 
-    // Load theme preference
-    _isDark = _settingsBox.get('isDark', defaultValue: false);
-
-    // Load goal data (empty string = no goal)
-    final savedGoalName = _settingsBox.get('goalName', defaultValue: '');
-    _goalName = savedGoalName.isEmpty ? null : savedGoalName;
-    _goalTargetAmount = _settingsBox.get('goalTarget', defaultValue: 0.0);
-    _goalSavedAmount = _settingsBox.get('goalSaved', defaultValue: 0.0);
-
-    // Load currency settings
-    _currencyCode = _settingsBox.get('currencyCode', defaultValue: 'IDR');
-    _currencySymbol = _settingsBox.get('currencySymbol', defaultValue: 'Rp');
+    _loadSettings();
 
     // Initialize default data if empty
     if (_categoriesBox.isEmpty) {
@@ -226,6 +230,24 @@ class WalletProvider extends ChangeNotifier {
     _isInitialized = true;
     notifyListeners();
   }
+
+  void _loadSettings() {
+    // Load theme preference
+    _isDark = _settingsBox.get('isDark', defaultValue: false);
+
+    // Load goal data (empty string = no goal)
+    final savedGoalName = _settingsBox.get('goalName', defaultValue: '');
+    _goalName = savedGoalName.isEmpty ? null : savedGoalName;
+    _goalTargetAmount = _settingsBox.get('goalTarget', defaultValue: 0.0);
+    _goalSavedAmount = _settingsBox.get('goalSaved', defaultValue: 0.0);
+
+    // Load currency settings
+    _currencyCode = _settingsBox.get('currencyCode', defaultValue: 'IDR');
+    _currencySymbol = _settingsBox.get('currencySymbol', defaultValue: 'Rp');
+  }
+
+  /// Box pengaturan, untuk tanda popup donasi dan kabar versi.
+  Box get settingsBox => _settingsBox;
 
   // --- Calculations ---
 
@@ -318,7 +340,8 @@ class WalletProvider extends ChangeNotifier {
   }
 
   Future<bool> deleteCategory(String id) async {
-    final isInUse = transactions.any((tx) => tx.categoryId == id);
+    final isInUse = transactions.any((tx) => tx.categoryId == id) ||
+        recurringTransactions.any((r) => r.categoryId == id);
     if (isInUse) return false; 
     await _categoriesBox.delete(id);
     notifyListeners();
@@ -341,7 +364,8 @@ class WalletProvider extends ChangeNotifier {
     // Prevent deletion if only 1 account left
     if (accounts.length <= 1) return false;
     // Prevent deletion if account is in use
-    final isInUse = transactions.any((tx) => tx.accountId == id);
+    final isInUse = transactions.any((tx) => tx.accountId == id) ||
+        recurringTransactions.any((r) => r.accountId == id);
     if (isInUse) return false;
     await _accountsBox.delete(id);
     // Reset selection if deleted account was selected
@@ -378,50 +402,48 @@ class WalletProvider extends ChangeNotifier {
     }
   }
 
+  /// Batas transaksi otomatis untuk sekali buka; sisanya dibuat pada pembukaan berikutnya.
+  static const int maxGenerated = 1000;
+
   /// Process all due recurring transactions and generate actual transactions
-  Future<int> processRecurringTransactions() async {
+  Future<int> processRecurringTransactions({DateTime? now}) async {
     int generatedCount = 0;
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
 
     for (var recurring in recurringTransactions) {
-      if (!recurring.isActive) continue;
-      if (recurring.endDate != null && today.isAfter(recurring.endDate!)) continue;
-
       // Generate transactions for all missed occurrences
-      while (recurring.isDue()) {
+      while (generatedCount < maxGenerated && recurring.isDue(now)) {
         final nextDate = recurring.getNextOccurrence();
-        
-        // Create the transaction
-        final tx = TransactionItem(
-          id: 'tx_${DateTime.now().millisecondsSinceEpoch}_$generatedCount',
-          amount: recurring.amount,
-          date: nextDate,
-          categoryId: recurring.categoryId,
-          accountId: recurring.accountId,
-          note: '[Auto] ${recurring.name}${recurring.note != null ? " - ${recurring.note}" : ""}',
-        );
-        
-        await _transactionsBox.put(tx.id, tx);
-        
+        // Satu id per kejadian, jadi kejadian yang sama tidak mungkin tercatat dua kali.
+        final id = 'tx_${recurring.id}_${nextDate.year * 10000 + nextDate.month * 100 + nextDate.day}';
+
+        if (!_transactionsBox.containsKey(id)) {
+          await _transactionsBox.put(
+            id,
+            TransactionItem(
+              id: id,
+              amount: recurring.amount,
+              date: nextDate,
+              categoryId: recurring.categoryId,
+              accountId: recurring.accountId,
+              note: '[Auto] ${recurring.name}${recurring.note != null ? " - ${recurring.note}" : ""}',
+            ),
+          );
+          generatedCount++;
+        }
+
         // Update lastGenerated
         recurring.lastGenerated = nextDate;
         await recurring.save();
-        
-        generatedCount++;
-        
-        // Safety limit to prevent infinite loops
-        if (generatedCount > 100) break;
       }
     }
 
     if (generatedCount > 0) {
       notifyListeners();
     }
-    
+
     return generatedCount;
   }
-  
+
   // --- CSV GENERATOR ---
   
   List<TransactionItem> _getTransactionsForMonth(DateTime date) {
@@ -432,7 +454,7 @@ class WalletProvider extends ChangeNotifier {
 
   String generateCSV({DateTime? specificMonth}) {
     List<TransactionItem> targetList;
-    
+
     if (specificMonth != null) {
       targetList = _getTransactionsForMonth(specificMonth);
     } else {
@@ -440,25 +462,29 @@ class WalletProvider extends ChangeNotifier {
     }
 
     String csv = 'Tanggal;Akun;Kategori;Tipe;Nominal;Catatan\n';
-    
+
     final sortedList = List<TransactionItem>.from(targetList);
     sortedList.sort((a, b) => b.date.compareTo(a.date));
-    
+
     for (var tx in sortedList) {
       final cat = getCategoryByIdOrNull(tx.categoryId);
       final acc = accounts.firstWhere((a) => a.id == tx.accountId, orElse: () => accounts.first);
-      
+
       if (cat == null) continue;
-      
+
       final dateStr = '${tx.date.day}/${tx.date.month}/${tx.date.year}';
       final typeStr = cat.type == TransactionType.expense ? 'Pengeluaran' : 'Pemasukan';
-      final noteStr = (tx.note ?? '-').replaceAll(';', ','); 
-      final amountStr = tx.amount.toInt().toString(); 
-      
-      csv += '$dateStr;$typeStr;${acc.name};${cat.name};$amountStr;$noteStr\n';
+      final amountStr = tx.amount == tx.amount.truncateToDouble()
+          ? tx.amount.toStringAsFixed(0)
+          : tx.amount.toString();
+
+      csv += '${[dateStr, acc.name, cat.name, typeStr, amountStr, tx.note ?? '-'].map(_csvCell).join(';')}\n';
     }
     return csv;
   }
+
+  String _csvCell(String value) =>
+      value.contains(RegExp('[;"\r\n]')) ? '"${value.replaceAll('"', '""')}"' : value;
 
   List<TransactionItem> searchTransactions(String query) {
     if (query.isEmpty) return [];
@@ -478,6 +504,7 @@ class WalletProvider extends ChangeNotifier {
 
   /// Exports all data to a JSON string for backup
   String exportBackupData() {
+    double angka(double v) => v.isFinite ? v : 0;
     final backupData = {
       'version': 1,
       'exportedAt': DateTime.now().toIso8601String(),
@@ -492,15 +519,15 @@ class WalletProvider extends ChangeNotifier {
       'categories': categories.map((cat) => {
         'id': cat.id,
         'name': cat.name,
-        'iconCodePoint': cat.icon.codePoint,
-        'colorValue': cat.color.toARGB32(),
+        'iconCodePoint': cat.iconCodePoint,
+        'colorValue': cat.colorValue,
         'type': cat.type == TransactionType.expense ? 'expense' : 'income',
-        'budget': cat.budget,
+        'budget': angka(cat.budget),
       }).toList(),
       'accounts': accounts.map((acc) => {
         'id': acc.id,
         'name': acc.name,
-        'iconCodePoint': acc.icon.codePoint,
+        'iconCodePoint': acc.iconCodePoint,
       }).toList(),
       'recurringTransactions': recurringTransactions.map((rec) => {
         'id': rec.id,
@@ -520,303 +547,59 @@ class WalletProvider extends ChangeNotifier {
         'currencyCode': _currencyCode,
         'currencySymbol': _currencySymbol,
         'goalName': _goalName ?? '',
-        'goalTarget': _goalTargetAmount,
-        'goalSaved': _goalSavedAmount,
+        'goalTarget': angka(_goalTargetAmount),
+        'goalSaved': angka(_goalSavedAmount),
       },
     };
-    
-    // Convert to JSON string with indentation for readability
-    return _jsonEncode(backupData);
+
+    return const JsonEncoder.withIndent('  ').convert(backupData);
   }
 
-  String _jsonEncode(Map<String, dynamic> data) {
-    final buffer = StringBuffer();
-    buffer.writeln('{');
-    _writeJsonObject(buffer, data, 1);
-    buffer.write('}');
-    return buffer.toString();
-  }
+  /// Ganti seluruh data dengan isi cadangan yang sudah lolos [bacaCadangan].
+  /// Kalau penulisan gagal, data lama dikembalikan dan hasilnya false.
+  Future<bool> pulihkan(IsiCadangan isi) async {
+    final boxes = <Box>[_categoriesBox, _accountsBox, _transactionsBox, _recurringBox];
+    final baru = <Map<dynamic, dynamic>>[isi.categories, isi.accounts, isi.transactions, isi.recurring];
+    final lama = [for (final box in boxes) box.toMap()];
+    final pengaturanLama = {for (final k in isi.settings.keys) k: _settingsBox.get(k)};
 
-  void _writeJsonObject(StringBuffer buffer, Map<String, dynamic> data, int indent) {
-    final entries = data.entries.toList();
-    for (var i = 0; i < entries.length; i++) {
-      final entry = entries[i];
-      final key = entry.key;
-      final value = entry.value;
-      final comma = i < entries.length - 1 ? ',' : '';
-      final spaces = '  ' * indent;
-      
-      if (value is Map<String, dynamic>) {
-        buffer.writeln('$spaces"$key": {');
-        _writeJsonObject(buffer, value, indent + 1);
-        buffer.writeln('$spaces}$comma');
-      } else if (value is List) {
-        buffer.writeln('$spaces"$key": [');
-        for (var j = 0; j < value.length; j++) {
-          final item = value[j];
-          final itemComma = j < value.length - 1 ? ',' : '';
-          if (item is Map<String, dynamic>) {
-            buffer.writeln('$spaces  {');
-            _writeJsonObject(buffer, item, indent + 2);
-            buffer.writeln('$spaces  }$itemComma');
-          } else {
-            buffer.writeln('$spaces  ${_jsonValue(item)}$itemComma');
-          }
-        }
-        buffer.writeln('$spaces]$comma');
-      } else {
-        buffer.writeln('$spaces"$key": ${_jsonValue(value)}$comma');
+    // Semua ditulis dulu baru sisanya dihapus: aplikasi yang terhenti di tengah tidak kehilangan data.
+    Future<void> tulis(List<Map<dynamic, dynamic>> isiBox, Map<String, dynamic> pengaturan) async {
+      for (var i = 0; i < boxes.length; i++) {
+        await boxes[i].putAll(isiBox[i]);
+      }
+      for (var i = 0; i < boxes.length; i++) {
+        await boxes[i].deleteAll(boxes[i].keys.where((k) => !isiBox[i].containsKey(k)).toList());
+        await boxes[i].flush();
+      }
+      for (final e in pengaturan.entries) {
+        e.value == null ? await _settingsBox.delete(e.key) : await _settingsBox.put(e.key, e.value);
       }
     }
+
+    var berhasil = true;
+    try {
+      await tulis(baru, isi.settings);
+    } catch (e) {
+      berhasil = false;
+      try {
+        await tulis(lama, pengaturanLama);
+      } catch (_) {
+        // Penyimpanan rusak total; tidak ada yang bisa dilakukan di sini.
+      }
+    }
+
+    _loadSettings();
+    if (!_accountsBox.containsKey(_selectedAccountId)) _selectedAccountId = 'all';
+    notifyListeners();
+    return berhasil;
   }
 
-  String _jsonValue(dynamic value) {
-    if (value == null) return 'null';
-    if (value is String) return '"${value.replaceAll('"', '\\"').replaceAll('\n', '\\n')}"';
-    if (value is bool) return value.toString();
-    if (value is num) return value.toString();
-    return '"$value"';
-  }
-
-  /// Imports data from a JSON backup string
   Future<bool> importBackupData(String jsonString) async {
     try {
-      final data = _parseJson(jsonString);
-      if (data == null) return false;
-
-      // Import transactions
-      final txList = data['transactions'] as List<dynamic>?;
-      if (txList != null) {
-        await _transactionsBox.clear();
-        for (var txData in txList) {
-          final tx = TransactionItem(
-            id: txData['id'] as String,
-            amount: (txData['amount'] as num).toDouble(),
-            date: DateTime.parse(txData['date'] as String),
-            categoryId: txData['categoryId'] as String,
-            accountId: txData['accountId'] as String,
-            note: txData['note'] as String?,
-          );
-          await _transactionsBox.put(tx.id, tx);
-        }
-      }
-
-      final catList = data['categories'] as List<dynamic>?;
-      if (catList != null) {
-        await _categoriesBox.clear();
-        for (var catData in catList) {
-          final cat = Category(
-            id: catData['id'] as String,
-            name: catData['name'] as String,
-            iconCodePoint: catData['iconCodePoint'] as int,
-            colorValue: catData['colorValue'] as int,
-            type: catData['type'] == 'expense' ? TransactionType.expense : TransactionType.income,
-            budget: (catData['budget'] as num?)?.toDouble() ?? 0,
-          );
-          await _categoriesBox.put(cat.id, cat);
-        }
-      }
-
-      // Import accounts
-      final accList = data['accounts'] as List<dynamic>?;
-      if (accList != null) {
-        await _accountsBox.clear();
-        for (var accData in accList) {
-          final acc = Account(
-            id: accData['id'] as String,
-            name: accData['name'] as String,
-            iconCodePoint: accData['iconCodePoint'] as int,
-          );
-          await _accountsBox.put(acc.id, acc);
-        }
-      }
-
-      // Import recurring transactions
-      final recList = data['recurringTransactions'] as List<dynamic>?;
-      if (recList != null) {
-        await _recurringBox.clear();
-        for (var recData in recList) {
-          final rec = RecurringTransaction(
-            id: recData['id'] as String,
-            name: recData['name'] as String,
-            amount: (recData['amount'] as num).toDouble(),
-            categoryId: recData['categoryId'] as String,
-            accountId: recData['accountId'] as String,
-            note: recData['note'] as String?,
-            frequency: RecurringFrequency.values[recData['frequency'] as int],
-            startDate: DateTime.parse(recData['startDate'] as String),
-            endDate: recData['endDate'] != null 
-                ? DateTime.parse(recData['endDate'] as String) 
-                : null,
-            lastGenerated: DateTime.parse(recData['lastGenerated'] as String),
-            isActive: recData['isActive'] as bool? ?? true,
-          );
-          await _recurringBox.put(rec.id, rec);
-        }
-      }
-
-      // Import settings
-      final settings = data['settings'] as Map<String, dynamic>?;
-      if (settings != null) {
-        _isDark = settings['isDark'] as bool? ?? false;
-        _currencyCode = settings['currencyCode'] as String? ?? 'IDR';
-        _currencySymbol = settings['currencySymbol'] as String? ?? 'Rp';
-        final goalName = settings['goalName'] as String? ?? '';
-        _goalName = goalName.isEmpty ? null : goalName;
-        _goalTargetAmount = (settings['goalTarget'] as num?)?.toDouble() ?? 0;
-        _goalSavedAmount = (settings['goalSaved'] as num?)?.toDouble() ?? 0;
-
-        await _settingsBox.put('isDark', _isDark);
-        await _settingsBox.put('currencyCode', _currencyCode);
-        await _settingsBox.put('currencySymbol', _currencySymbol);
-        await _settingsBox.put('goalName', _goalName ?? '');
-        await _settingsBox.put('goalTarget', _goalTargetAmount);
-        await _settingsBox.put('goalSaved', _goalSavedAmount);
-      }
-
-      notifyListeners();
-      return true;
-    } catch (e) {
+      return await pulihkan(bacaCadangan(jsonString));
+    } on CadanganDitolak {
       return false;
     }
-  }
-
-  Map<String, dynamic>? _parseJson(String jsonString) {
-    try {
-      // Simple JSON parser for our backup format
-      final trimmed = jsonString.trim();
-      if (!trimmed.startsWith('{') || !trimmed.endsWith('}')) return null;
-      
-      // Use dart:convert for parsing
-      return _parseJsonValue(trimmed) as Map<String, dynamic>?;
-    } catch (e) {
-      return null;
-    }
-  }
-
-  dynamic _parseJsonValue(String value) {
-    value = value.trim();
-    if (value.startsWith('{')) {
-      return _parseJsonObject(value);
-    } else if (value.startsWith('[')) {
-      return _parseJsonArray(value);
-    } else if (value.startsWith('"')) {
-      return value.substring(1, value.length - 1).replaceAll('\\n', '\n').replaceAll('\\"', '"');
-    } else if (value == 'null') {
-      return null;
-    } else if (value == 'true') {
-      return true;
-    } else if (value == 'false') {
-      return false;
-    } else {
-      return num.tryParse(value);
-    }
-  }
-
-  Map<String, dynamic> _parseJsonObject(String json) {
-    final result = <String, dynamic>{};
-    var content = json.substring(1, json.length - 1).trim();
-    
-    while (content.isNotEmpty) {
-      // Find key
-      final keyStart = content.indexOf('"') + 1;
-      final keyEnd = content.indexOf('"', keyStart);
-      final key = content.substring(keyStart, keyEnd);
-      
-      // Find colon
-      final colonIndex = content.indexOf(':', keyEnd);
-      content = content.substring(colonIndex + 1).trim();
-      
-      // Find value
-      String valueStr;
-      int nextPos;
-      
-      if (content.startsWith('{')) {
-        nextPos = _findMatchingBrace(content, '{', '}');
-        valueStr = content.substring(0, nextPos + 1);
-      } else if (content.startsWith('[')) {
-        nextPos = _findMatchingBrace(content, '[', ']');
-        valueStr = content.substring(0, nextPos + 1);
-      } else if (content.startsWith('"')) {
-        nextPos = _findStringEnd(content);
-        valueStr = content.substring(0, nextPos + 1);
-      } else {
-        final commaIndex = content.indexOf(',');
-        final braceIndex = content.indexOf('}');
-        if (commaIndex == -1 || (braceIndex != -1 && braceIndex < commaIndex)) {
-          nextPos = braceIndex == -1 ? content.length - 1 : braceIndex - 1;
-        } else {
-          nextPos = commaIndex - 1;
-        }
-        valueStr = content.substring(0, nextPos + 1).trim();
-      }
-      
-      result[key] = _parseJsonValue(valueStr);
-      
-      content = content.substring(valueStr.length).trim();
-      if (content.startsWith(',')) content = content.substring(1).trim();
-    }
-    
-    return result;
-  }
-
-  List<dynamic> _parseJsonArray(String json) {
-    final result = <dynamic>[];
-    var content = json.substring(1, json.length - 1).trim();
-    
-    while (content.isNotEmpty) {
-      String valueStr;
-      int nextPos;
-      
-      if (content.startsWith('{')) {
-        nextPos = _findMatchingBrace(content, '{', '}');
-        valueStr = content.substring(0, nextPos + 1);
-      } else if (content.startsWith('[')) {
-        nextPos = _findMatchingBrace(content, '[', ']');
-        valueStr = content.substring(0, nextPos + 1);
-      } else if (content.startsWith('"')) {
-        nextPos = _findStringEnd(content);
-        valueStr = content.substring(0, nextPos + 1);
-      } else {
-        final commaIndex = content.indexOf(',');
-        final bracketIndex = content.indexOf(']');
-        if (commaIndex == -1 || (bracketIndex != -1 && bracketIndex < commaIndex)) {
-          nextPos = bracketIndex == -1 ? content.length - 1 : bracketIndex - 1;
-        } else {
-          nextPos = commaIndex - 1;
-        }
-        valueStr = content.substring(0, nextPos + 1).trim();
-      }
-      
-      result.add(_parseJsonValue(valueStr));
-      
-      content = content.substring(valueStr.length).trim();
-      if (content.startsWith(',')) content = content.substring(1).trim();
-    }
-    
-    return result;
-  }
-
-  int _findMatchingBrace(String str, String open, String close) {
-    int count = 0;
-    bool inString = false;
-    for (var i = 0; i < str.length; i++) {
-      if (str[i] == '"' && (i == 0 || str[i - 1] != '\\')) {
-        inString = !inString;
-      }
-      if (!inString) {
-        if (str[i] == open) count++;
-        if (str[i] == close) count--;
-        if (count == 0) return i;
-      }
-    }
-    return str.length - 1;
-  }
-
-  int _findStringEnd(String str) {
-    for (var i = 1; i < str.length; i++) {
-      if (str[i] == '"' && str[i - 1] != '\\') return i;
-    }
-    return str.length - 1;
   }
 }

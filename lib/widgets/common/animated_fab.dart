@@ -24,7 +24,7 @@ class AnimatedFab extends StatelessWidget {
     final textColor = Theme.of(context).colorScheme.onSurface;
 
     return Semantics(
-      label: 'Tambah transaksi $label, jumlah saat ini ${CurrencyFormatter.format(amount)}',
+      label: 'Tambah transaksi $label, sekarang ${CurrencyFormatter.format(amount)}',
       button: true,
       child: Tooltip(
         message: 'Tambah $label',

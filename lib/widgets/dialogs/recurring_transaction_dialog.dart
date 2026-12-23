@@ -84,7 +84,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
     if (!_formKey.currentState!.validate()) return;
 
     final amount = double.tryParse(_amountController.text) ?? 0;
-    if (amount <= 0) {
+    if (amount <= 0 || !amount.isFinite) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Nominal harus lebih dari 0')),
       );
@@ -102,9 +102,11 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
       frequency: _selectedFrequency,
       startDate: _startDate,
       endDate: _endDate,
-      lastGenerated: isEditing 
-          ? widget.existing!.lastGenerated 
-          : _startDate.subtract(const Duration(days: 1)), // So it triggers on first run
+      // Belum pernah dibuat: tetap sehari sebelum mulai, supaya kejadian pertama tidak terlewat.
+      lastGenerated: isEditing &&
+              !widget.existing!.lastGenerated.isBefore(DateUtils.dateOnly(widget.existing!.startDate))
+          ? widget.existing!.lastGenerated
+          : DateUtils.addDaysToDate(_startDate, -1),
       isActive: _isActive,
     );
 
@@ -151,7 +153,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      isEditing ? 'Edit Transaksi Berulang' : 'Transaksi Berulang Baru',
+                      isEditing ? 'Ubah Transaksi Berulang' : 'Transaksi Berulang Baru',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -181,7 +183,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
                         controller: _nameController,
                         decoration: InputDecoration(
                           labelText: 'Nama',
-                          hintText: 'e.g., Gaji Bulanan, Netflix',
+                          hintText: 'Contoh: Gaji bulanan, Netflix',
                           prefixIcon: const Icon(Icons.label_outline),
                           border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
                           filled: true,
@@ -345,7 +347,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
                       SwitchListTile(
                         title: const Text('Aktif'),
                         subtitle: Text(
-                          _isActive ? 'Transaksi akan dibuat otomatis' : 'Dijeda sementara',
+                          _isActive ? 'Transaksi dibuat otomatis' : 'Dijeda sementara',
                           style: TextStyle(fontSize: 12, color: theme.colorScheme.onSurface.withValues(alpha: 0.6)),
                         ),
                         value: _isActive,

@@ -46,7 +46,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
         backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Hapus Dompet?', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
-        content: Text("Yakin ingin menghapus '${account.name}'?", style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+        content: Text("Yakin mau hapus '${account.name}'?", style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -66,7 +66,7 @@ class _ManageAccountsScreenState extends State<ManageAccountsScreen> {
               if (!success) {
                 messenger.showSnackBar(
                   const SnackBar(
-                    content: Text('Gagal: Dompet ini sedang digunakan atau hanya tersisa 1!'),
+                    content: Text('Masih dipakai di transaksi atau transaksi berulang, atau ini dompet satu-satunya.'),
                     backgroundColor: Colors.redAccent,
                   ),
                 );
@@ -251,7 +251,7 @@ class _AccountFormDialogState extends State<AccountFormDialog> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          widget.existingAccount == null ? 'Dompet Baru' : 'Edit Dompet',
+                          widget.existingAccount == null ? 'Dompet Baru' : 'Ubah Dompet',
                           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: textColor),
                         ),
                         IconButton(

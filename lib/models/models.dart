@@ -233,37 +233,60 @@ class RecurringTransaction extends HiveObject {
     );
   }
 
-  /// Calculate the next occurrence date based on frequency
+  /// Kejadian pertama sesudah [lastGenerated] (dibandingkan per tanggal). Semua kejadian dihitung
+  /// dari [startDate], jadi tanggal 29-31 jatuh di hari terakhir bulan pendek lalu kembali lagi.
   DateTime getNextOccurrence() {
-    DateTime next = lastGenerated;
-    switch (frequency) {
-      case RecurringFrequency.daily:
-        next = next.add(const Duration(days: 1));
-        break;
-      case RecurringFrequency.weekly:
-        next = next.add(const Duration(days: 7));
-        break;
-      case RecurringFrequency.monthly:
-        next = DateTime(next.year, next.month + 1, next.day);
-        break;
-      case RecurringFrequency.yearly:
-        next = DateTime(next.year + 1, next.month, next.day);
-        break;
+    final last = _tanggalSaja(lastGenerated);
+    if (last.isBefore(_tanggalSaja(startDate))) return startDate;
+
+    var n = switch (frequency) {
+      RecurringFrequency.daily => _selisihHari(startDate, last),
+      RecurringFrequency.weekly => _selisihHari(startDate, last) ~/ 7,
+      RecurringFrequency.monthly => (last.year - startDate.year) * 12 + last.month - startDate.month,
+      RecurringFrequency.yearly => last.year - startDate.year,
+    };
+    while (!_tanggalSaja(_kejadian(n)).isAfter(last)) {
+      n++;
     }
-    return next;
+    return _kejadian(n);
   }
 
+  /// Kejadian ke-[n] sejak [startDate] (0 = startDate).
+  DateTime _kejadian(int n) {
+    final s = startDate;
+    switch (frequency) {
+      case RecurringFrequency.daily:
+        return DateTime(s.year, s.month, s.day + n, s.hour, s.minute);
+      case RecurringFrequency.weekly:
+        return DateTime(s.year, s.month, s.day + 7 * n, s.hour, s.minute);
+      case RecurringFrequency.monthly:
+        return _diBulan(s.year, s.month + n);
+      case RecurringFrequency.yearly:
+        return _diBulan(s.year + n, s.month);
+    }
+  }
+
+  DateTime _diBulan(int tahun, int bulan) {
+    final hariTerakhir = DateTime(tahun, bulan + 1, 0).day;
+    final hari = startDate.day < hariTerakhir ? startDate.day : hariTerakhir;
+    return DateTime(tahun, bulan, hari, startDate.hour, startDate.minute);
+  }
+
+  static DateTime _tanggalSaja(DateTime d) => DateTime(d.year, d.month, d.day);
+
+  /// Dihitung lewat UTC supaya pergantian jam musim panas tidak menggeser hari.
+  static int _selisihHari(DateTime dari, DateTime sampai) => DateTime.utc(sampai.year, sampai.month, sampai.day)
+      .difference(DateTime.utc(dari.year, dari.month, dari.day))
+      .inDays;
+
+  /// Apakah kejadian berikutnya masih di dalam [endDate] (tanggal akhir ikut dihitung).
+  bool get hasNext =>
+      endDate == null || !_tanggalSaja(getNextOccurrence()).isAfter(_tanggalSaja(endDate!));
+
   /// Check if this recurring transaction is due
-  bool isDue() {
-    if (!isActive) return false;
-    if (endDate != null && DateTime.now().isAfter(endDate!)) return false;
-    
-    final nextOccurrence = getNextOccurrence();
-    final now = DateTime.now();
-    final today = DateTime(now.year, now.month, now.day);
-    final nextDate = DateTime(nextOccurrence.year, nextOccurrence.month, nextOccurrence.day);
-    
-    return !nextDate.isAfter(today);
+  bool isDue([DateTime? sekarang]) {
+    if (!isActive || !hasNext) return false;
+    return !_tanggalSaja(getNextOccurrence()).isAfter(_tanggalSaja(sekarang ?? DateTime.now()));
   }
 
   /// Get frequency label in Indonesian

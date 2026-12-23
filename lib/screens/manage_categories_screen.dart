@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/utils/currency_formatter.dart';
 import 'package:flutter/services.dart';
 import '../models/models.dart';
 import '../providers/wallet_provider.dart';
@@ -52,7 +53,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
         backgroundColor: Theme.of(context).cardColor,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         title: Text('Hapus Kategori?', style: TextStyle(fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface)),
-        content: Text("Yakin ingin menghapus '${category.name}'?", style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
+        content: Text("Yakin mau hapus '${category.name}'?", style: TextStyle(color: Theme.of(context).colorScheme.onSurface)),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
@@ -73,7 +74,7 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
               if (!success) {
                 messenger.showSnackBar(
                   const SnackBar(
-                    content: Text('Gagal: Kategori ini sedang digunakan di transaksi!'),
+                    content: Text('Masih dipakai di transaksi atau transaksi berulang, jadi nggak bisa dihapus.'),
                     backgroundColor: Colors.redAccent,
                   ),
                 );
@@ -180,8 +181,8 @@ class _ManageCategoriesScreenState extends State<ManageCategoriesScreen> with Si
             ),
             title: Text(cat.name, style: TextStyle(fontWeight: FontWeight.bold, color: textColor)),
             subtitle: cat.budget > 0 
-              ? Text('Budget: Rp ${cat.budget.toInt()}', style: const TextStyle(fontSize: 12, color: Colors.green))
-              : const Text('Tidak ada batas budget', style: TextStyle(fontSize: 12, color: Colors.grey)),
+              ? Text('Anggaran: ${CurrencyFormatter.format(cat.budget)}', style: const TextStyle(fontSize: 12, color: Colors.green))
+              : const Text('Tanpa batas anggaran', style: TextStyle(fontSize: 12, color: Colors.grey)),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -309,7 +310,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
                         Text(
-                          widget.existingCategory == null ? 'Kategori Baru' : 'Edit Kategori',
+                          widget.existingCategory == null ? 'Kategori Baru' : 'Ubah Kategori',
                           style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: textColor),
                         ),
                         IconButton(
@@ -343,7 +344,7 @@ class _CategoryFormDialogState extends State<CategoryFormDialog> {
                         inputFormatters: [FilteringTextInputFormatter.digitsOnly],
                         style: TextStyle(color: textColor),
                         decoration: InputDecoration(
-                          hintText: 'Rp 0 (Tidak terbatas)',
+                          hintText: '${CurrencyFormatter.symbol} 0 (Tanpa batas)',
                           hintStyle: TextStyle(color: Colors.grey[500]),
                           filled: true,
                           fillColor: inputColor,

@@ -1,20 +1,15 @@
-import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:excel/excel.dart';
-import 'package:path_provider/path_provider.dart';
-import 'package:open_file/open_file.dart';
 import '../models/models.dart';
 import '../providers/wallet_provider.dart';
 
 class ExcelService {
-  // Simple currency format without intl
-  static String _formatCurrency(double amount) {
-    final amountInt = amount.toInt();
-    final formatted = amountInt.toString().replaceAllMapped(
+  static String _formatCurrency(double amount, String symbol) {
+    final formatted = amount.abs().toInt().toString().replaceAllMapped(
       RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
       (Match m) => '${m[1]}.',
     );
-    return 'Rp $formatted';
+    return '${amount < 0 ? '-' : ''}$symbol $formatted';
   }
   
   // Simple date format
@@ -30,11 +25,11 @@ class ExcelService {
     return months[month - 1];
   }
 
-  /// Export transactions to a beautifully formatted Excel file
-  static Future<String?> exportToExcel({
+  /// Susun berkas Excel satu bulan; null kalau gagal.
+  static Uint8List? buildExcel({
     required WalletProvider provider,
     required DateTime month,
-  }) async {
+  }) {
     try {
       final excel = Excel.createExcel();
       
@@ -58,6 +53,7 @@ class ExcelService {
 
       
       final categories = provider.categories;
+      String money(double v) => _formatCurrency(v, provider.currencySymbol);
       final accounts = provider.accounts;
       
       // ========== STYLES ==========
@@ -129,21 +125,21 @@ class ExcelService {
         ..value = TextCellValue('Total Pemasukan')
         ..cellStyle = totalStyle;
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: currentRow))
-        ..value = TextCellValue(_formatCurrency(totalIncome))
+        ..value = TextCellValue(money(totalIncome))
         ..cellStyle = incomeStyle;
       
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: currentRow))
         ..value = TextCellValue('Total Pengeluaran')
         ..cellStyle = totalStyle;
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: currentRow))
-        ..value = TextCellValue(_formatCurrency(totalExpense))
+        ..value = TextCellValue(money(totalExpense))
         ..cellStyle = expenseStyle;
       
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: currentRow))
         ..value = TextCellValue('Saldo')
         ..cellStyle = totalStyle;
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: currentRow))
-        ..value = TextCellValue(_formatCurrency(balance))
+        ..value = TextCellValue(money(balance))
         ..cellStyle = CellStyle(
           bold: true,
           fontColorHex: balance >= 0 
@@ -195,7 +191,7 @@ class ExcelService {
         
         // Amount
         final amountCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: currentRow));
-        amountCell.value = TextCellValue(_formatCurrency(tx.amount));
+        amountCell.value = TextCellValue(money(tx.amount));
         amountCell.cellStyle = amountStyle;
         
         // Note
@@ -213,27 +209,13 @@ class ExcelService {
       sheet.setColumnWidth(4, 18);  // Jumlah
       sheet.setColumnWidth(5, 30);  // Catatan
 
-      // ========== SAVE FILE ==========
-      final directory = await getApplicationDocumentsDirectory();
-      final timestamp = DateTime.now().millisecondsSinceEpoch;
-      final fileName = 'Laporan_${_getMonthName(month.month)}_${month.year}_$timestamp.xlsx';
-      final filePath = '${directory.path}/$fileName';
-      
-      final fileBytes = excel.save();
-      if (fileBytes != null) {
-        final file = File(filePath);
-        await file.writeAsBytes(fileBytes);
-        
-        // Open the file
-        await OpenFile.open(filePath);
-        
-        return filePath;
-      }
-      
-      return null;
+      final bytes = excel.save();
+      return bytes == null ? null : Uint8List.fromList(bytes);
     } catch (e) {
       debugPrint('Excel export error: $e');
       return null;
     }
   }
+
+  static String fileName(DateTime month) => 'FiBud-Laporan-${_getMonthName(month.month)}-${month.year}';
 }

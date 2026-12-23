@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../core/utils/currency_formatter.dart';
 import '../models/models.dart';
 import '../providers/wallet_provider.dart';
 
@@ -25,10 +26,6 @@ class _SearchScreenState extends State<SearchScreen> {
     setState(() {
       _searchResults = widget.provider.searchTransactions(query);
     });
-  }
-
-  String _formatCurrency(double amount) {
-    return "Rp ${amount.toInt().toString().replaceAllMapped(RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), (Match m) => '${m[1]}.')}";
   }
 
   String _formatFullDate(DateTime date) {
@@ -78,12 +75,12 @@ class _SearchScreenState extends State<SearchScreen> {
                 children: [
                   Icon(Icons.search, size: 80, color: isDark ? Colors.grey[700] : Colors.grey[200]),
                   const SizedBox(height: 10),
-                  Text('Ketik untuk mencari riwayat transaksi', style: TextStyle(color: Colors.grey[isDark ? 400 : 600])),
+                  Text('Ketik buat cari riwayat transaksi', style: TextStyle(color: Colors.grey[isDark ? 400 : 600])),
                 ],
               ),
             )
           : _searchResults.isEmpty
-              ? const Center(child: Text('Tidak ditemukan transaksi'))
+              ? const Center(child: Text('Transaksi nggak ketemu'))
               : ListView.builder(
                   itemCount: _searchResults.length,
                   itemBuilder: (context, index) {
@@ -114,7 +111,7 @@ class _SearchScreenState extends State<SearchScreen> {
                         ],
                       ),
                       trailing: Text(
-                        "${isExpense ? '-' : '+'} ${_formatCurrency(tx.amount)}",
+                        "${isExpense ? '-' : '+'} ${CurrencyFormatter.format(tx.amount)}",
                         style: TextStyle(
                           color: isExpense ? Colors.red : Colors.green,
                           fontWeight: FontWeight.bold,

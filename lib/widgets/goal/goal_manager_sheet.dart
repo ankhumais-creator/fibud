@@ -80,7 +80,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'Pilih aksi yang ingin dilakukan:',
+              'Pilih yang mau dilakukan:',
               style: TextStyle(
                 color: isDark ? Colors.grey[400] : Colors.grey[600],
               ),
@@ -156,7 +156,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
           ],
         ),
         content: Text(
-          'Target "${widget.provider.goalName}" akan dihapus beserta semua progressnya. Tindakan ini tidak dapat dibatalkan.',
+          'Target "${widget.provider.goalName}" dan semua progressnya dihapus. Nggak bisa dibalikin.',
           style: TextStyle(
             color: isDark ? Colors.grey[400] : Colors.grey[600],
           ),
@@ -180,7 +180,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
               Navigator.of(context).pop();
               ScaffoldMessenger.of(context).showSnackBar(
                 const SnackBar(
-                  content: Text('Target berhasil dihapus'),
+                  content: Text('Target sudah dihapus'),
                   backgroundColor: Colors.redAccent,
                   behavior: SnackBarBehavior.floating,
                 ),
@@ -242,7 +242,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
               keyboardType: TextInputType.number,
               style: TextStyle(color: isDark ? Colors.white : Colors.black),
               decoration: InputDecoration(
-                labelText: 'Target Jumlah (Rp)',
+                labelText: 'Target Jumlah (${CurrencyFormatter.symbol})',
                 hintText: 'Contoh: 25000000',
                 labelStyle: TextStyle(
                   color: isDark ? Colors.grey[400] : Colors.grey[600],
@@ -286,7 +286,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                 Navigator.pop(context);
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
-                    content: Text('Target baru "$name" berhasil dibuat! 🎯'),
+                    content: Text('Target baru "$name" sudah dibuat! 🎯'),
                     backgroundColor: AppColors.primary,
                     behavior: SnackBarBehavior.floating,
                   ),
@@ -432,7 +432,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                           color: isDark ? Colors.white : Colors.black,
                         ),
                         decoration: InputDecoration(
-                          hintText: 'Masukkan jumlah...',
+                          hintText: 'Isi jumlah...',
                           hintStyle: TextStyle(color: Colors.grey[500]),
                           filled: true,
                           fillColor: isDark
@@ -446,7 +446,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                             horizontal: 16,
                             vertical: 14,
                           ),
-                          prefixText: 'Rp ',
+                          prefixText: '${CurrencyFormatter.symbol} ',
                           prefixStyle: TextStyle(
                             color: isDark ? Colors.grey[400] : Colors.grey[600],
                           ),
@@ -472,7 +472,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
                 ),
                 const SizedBox(height: 8),
                 Text(
-                  '💡 Gunakan angka negatif untuk mengurangi',
+                  '💡 Pakai angka negatif buat ngurangin',
                   style: TextStyle(fontSize: 11, color: Colors.grey[500]),
                 ),
                 const SizedBox(height: 20),
@@ -623,7 +623,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
           keyboardType: TextInputType.number,
           style: TextStyle(color: isDark ? Colors.white : Colors.black),
           decoration: InputDecoration(
-            labelText: 'Target Jumlah (Rp)',
+            labelText: 'Target Jumlah (${CurrencyFormatter.symbol})',
             labelStyle: TextStyle(
               color: isDark ? Colors.grey[400] : Colors.grey[600],
             ),

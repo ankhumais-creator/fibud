@@ -244,7 +244,7 @@ class _TransactionListSheetState extends State<TransactionListSheet> {
                           Icon(Icons.receipt_long, size: 40, color: textColor.withValues(alpha: 0.2)),
                           const SizedBox(height: 8),
                           Text(
-                            'Tidak ada transaksi',
+                            'Nggak ada transaksi',
                             style: TextStyle(color: textColor.withValues(alpha: 0.5), fontSize: 13),
                           ),
                         ],

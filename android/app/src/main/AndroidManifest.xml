@@ -1,4 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- Hanya untuk kabar versi baru dan hitungan pemakaian tanpa identitas. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
     <application
         android:label="FiBud"
         android:name="${applicationName}"

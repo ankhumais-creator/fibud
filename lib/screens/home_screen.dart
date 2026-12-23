@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import '../core/utils/currency_formatter.dart';
 import '../models/models.dart';
 import '../providers/wallet_provider.dart';
-import '../providers/auth_provider.dart';
+import '../services/kabar_versi.dart';
+import '../widgets/dialogs/popup_donasi.dart';
+import '../widgets/home/baris_kabar_versi.dart';
 import '../widgets/dialogs/add_transaction_modal.dart';
 import '../widgets/dialogs/budget_dialog.dart';
 import '../widgets/dialogs/create_goal_dialog.dart';
@@ -19,9 +21,8 @@ import '../widgets/transaction_list.dart';
 /// Main home screen of the FiBud app
 class HomeScreen extends StatefulWidget {
   final WalletProvider provider;
-  final AuthProvider authProvider;
 
-  const HomeScreen({super.key, required this.provider, required this.authProvider});
+  const HomeScreen({super.key, required this.provider});
 
   @override
   State<HomeScreen> createState() => _HomeScreenState();
@@ -32,6 +33,8 @@ class _HomeScreenState extends State<HomeScreen>
   String? _selectedCategoryId;
   late AnimationController _gridAnimController;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  final PopupDonasi _popupDonasi = PopupDonasi();
+  String? _versiBaru;
 
   @override
   void initState() {
@@ -43,6 +46,24 @@ class _HomeScreenState extends State<HomeScreen>
       duration: const Duration(milliseconds: 800),
     );
     _gridAnimController.forward();
+
+    WidgetsBinding.instance.addPostFrameCallback((_) => _cobaPopup());
+    _cekVersi();
+  }
+
+  void _cobaPopup() {
+    if (!mounted) return;
+    _popupDonasi.coba(
+      context,
+      widget.provider.settingsBox,
+      adaYangTerbuka: (_scaffoldKey.currentState?.isEndDrawerOpen ?? false) || TransactionListSheet.isExpanded,
+    );
+  }
+
+  Future<void> _cekVersi() async {
+    final versi = await cekVersiBaru(widget.provider.settingsBox);
+    if (!mounted || versi == null) return;
+    setState(() => _versiBaru = versi);
   }
 
   void _onProviderUpdate() {
@@ -138,7 +159,7 @@ class _HomeScreenState extends State<HomeScreen>
     final textColor = Theme.of(context).colorScheme.onSurface;
 
     // Determine center label based on selection
-    String centerLabel = 'Total Saldo';
+    String centerLabel = widget.provider.balanceLabel;
     String centerValue = CurrencyFormatter.format(balance);
     Color centerColor = textColor;
 
@@ -151,7 +172,7 @@ class _HomeScreenState extends State<HomeScreen>
         centerColor = cat.color;
         if (cat.budget > 0) {
           final remaining = cat.budget - amount;
-          centerLabel = remaining >= 0 ? 'Sisa ${cat.name}' : 'Over Budget';
+          centerLabel = remaining >= 0 ? 'Sisa ${cat.name}' : 'Lewat anggaran';
           centerValue = CurrencyFormatter.format(remaining.abs());
           centerColor = remaining >= 0
               ? const Color(0xFF00B894)
@@ -165,9 +186,11 @@ class _HomeScreenState extends State<HomeScreen>
     return Scaffold(
       key: _scaffoldKey,
       backgroundColor: Theme.of(context).scaffoldBackgroundColor,
+      onEndDrawerChanged: (terbuka) {
+        if (!terbuka) _cobaPopup();
+      },
       endDrawer: SettingsDrawer(
         provider: widget.provider,
-        authProvider: widget.authProvider,
         onExportTap: _showExportDialog,
       ),
       body: SafeArea(
@@ -190,6 +213,14 @@ class _HomeScreenState extends State<HomeScreen>
                     onExportTap: _showExportDialog,
                     onMenuTap: () => _scaffoldKey.currentState?.openEndDrawer(),
                   ),
+                  if (_versiBaru != null)
+                    BarisKabarVersi(
+                      versi: _versiBaru!,
+                      onTutup: () {
+                        tutupKabarVersi(widget.provider.settingsBox, _versiBaru!);
+                        setState(() => _versiBaru = null);
+                      },
+                    ),
                   DateNavigator(
                     provider: widget.provider,
                     isDark: isDark,

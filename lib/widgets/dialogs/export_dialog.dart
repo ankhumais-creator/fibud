@@ -1,7 +1,10 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import '../../core/constants/app_colors.dart';
 import '../../providers/wallet_provider.dart';
 import '../../services/excel_service.dart';
+import '../../services/simpan_berkas.dart';
 
 /// Dialog for exporting data to Excel
 class ExportDialog {
@@ -20,7 +23,7 @@ class ExportDialog {
                 borderRadius: BorderRadius.circular(20),
               ),
               title: Text(
-                'Ekspor Data Excel',
+                'Ekspor Data',
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
@@ -30,7 +33,7 @@ class ExportDialog {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   const Text(
-                    'Pilih Bulan dan Tahun data yang ingin diunduh:',
+                    'Pilih bulan dan tahun yang mau diekspor:',
                     style: TextStyle(color: Colors.grey),
                   ),
                   const SizedBox(height: 20),
@@ -84,71 +87,42 @@ class ExportDialog {
                 TextButton(
                   onPressed: () => Navigator.pop(ctx),
                   child: const Text(
-                    'BATAL',
+                    'Batal',
                     style: TextStyle(color: Colors.grey),
                   ),
                 ),
+                OutlinedButton(
+                  child: const Text('Ekspor CSV'),
+                  onPressed: () {
+                    final messenger = ScaffoldMessenger.of(context);
+                    final month = DateTime(selectedYear, selectedMonth);
+                    Navigator.pop(ctx);
+                    simpanBerkas(
+                      messenger,
+                      nama: '${ExcelService.fileName(month)}.csv',
+                      mime: 'text/csv',
+                      // BOM supaya Excel membaca huruf non-Latin dengan benar.
+                      isi: () => utf8.encode('\uFEFF${provider.generateCSV(specificMonth: month)}'),
+                    );
+                  },
+                ),
                 ElevatedButton.icon(
                   icon: const Icon(Icons.table_chart, size: 18),
-                  label: const Text('EXPORT EXCEL'),
+                  label: const Text('Ekspor Excel'),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.success,
                     foregroundColor: Colors.white,
                   ),
-                  onPressed: () async {
-                    Navigator.pop(ctx);
-
+                  onPressed: () {
                     final messenger = ScaffoldMessenger.of(context);
-
-                    // Show loading
-                    messenger.showSnackBar(
-                      const SnackBar(
-                        content: Row(
-                          children: [
-                            SizedBox(
-                              width: 20,
-                              height: 20,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2,
-                                color: Colors.white,
-                              ),
-                            ),
-                            SizedBox(width: 12),
-                            Text('Membuat file Excel...'),
-                          ],
-                        ),
-                        backgroundColor: AppColors.primary,
-                        behavior: SnackBarBehavior.floating,
-                        duration: Duration(seconds: 2),
-                      ),
+                    final month = DateTime(selectedYear, selectedMonth);
+                    Navigator.pop(ctx);
+                    simpanBerkas(
+                      messenger,
+                      nama: '${ExcelService.fileName(month)}.xlsx',
+                      mime: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                      isi: () => ExcelService.buildExcel(provider: provider, month: month)!,
                     );
-
-                    // Generate Excel file
-                    final targetDate = DateTime(selectedYear, selectedMonth);
-                    final filePath = await ExcelService.exportToExcel(
-                      provider: provider,
-                      month: targetDate,
-                    );
-
-                    if (filePath != null) {
-                      messenger.clearSnackBars();
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('File Excel berhasil dibuat & dibuka!'),
-                          backgroundColor: AppColors.success,
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    } else {
-                      messenger.clearSnackBars();
-                      messenger.showSnackBar(
-                        const SnackBar(
-                          content: Text('Gagal membuat file Excel'),
-                          backgroundColor: Colors.redAccent,
-                          behavior: SnackBarBehavior.floating,
-                        ),
-                      );
-                    }
                   },
                 ),
               ],

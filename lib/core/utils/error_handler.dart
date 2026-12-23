@@ -115,7 +115,7 @@ class ErrorHandler {
       if (showError && context.mounted) {
         showErrorSnackBar(
           context,
-          errorMessage ?? 'Terjadi kesalahan. Silakan coba lagi.',
+          errorMessage ?? 'Ada masalah. Coba lagi ya.',
         );
       }
       return null;

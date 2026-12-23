@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../../core/utils/currency_formatter.dart';
 import 'package:flutter/services.dart';
 import '../../core/constants/app_colors.dart';
 import '../../models/models.dart';
@@ -46,6 +47,11 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
         _selectedAccountId = widget.provider.selectedAccountId;
       }
     }
+    // Dompet bawaan bisa sudah dihapus: jangan simpan transaksi ke dompet yang tidak ada.
+    final accounts = widget.provider.accounts;
+    if (!accounts.any((a) => a.id == _selectedAccountId)) {
+      _selectedAccountId = accounts.first.id;
+    }
   }
 
   @override
@@ -57,7 +63,9 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
   void _onKeypadTap(String value) {
     HapticFeedback.lightImpact();
     setState(() {
-      if (_inputAmount == '0') {
+      if (value == '.') {
+        if (!_inputAmount.contains('.') && _inputAmount.length < 11) _inputAmount += value;
+      } else if (_inputAmount == '0') {
         _inputAmount = value;
       } else if (_inputAmount.length < 12) {
         _inputAmount += value;
@@ -81,7 +89,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
       context: context,
       initialDate: _selectedDate,
       firstDate: DateTime(2020),
-      lastDate: DateTime(2030),
+      lastDate: DateTime(2100),
       builder: (context, child) {
         return Theme(
           data: widget.provider.isDark
@@ -111,11 +119,15 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
     }
   }
 
+  double get _amount => double.tryParse(_inputAmount) ?? 0;
+
+  bool get _canSave => _selectedCategoryId != null && _amount > 0;
+
   void _submit() {
-    if (_selectedCategoryId == null || double.parse(_inputAmount) <= 0) return;
+    if (_selectedCategoryId == null || _amount <= 0) return;
     final newTx = TransactionItem(
       id: widget.editItem?.id ?? DateTime.now().toString(),
-      amount: double.parse(_inputAmount),
+      amount: _amount,
       date: _selectedDate,
       categoryId: _selectedCategoryId!,
       note: _noteController.text.isNotEmpty ? _noteController.text : null,
@@ -134,7 +146,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
   String _formatDateDisplay(DateTime d) {
     final now = DateTime.now();
     if (d.year == now.year && d.month == now.month && d.day == now.day) {
-      return 'Hari Ini';
+      return 'Hari ini';
     }
     const months = [
       'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
@@ -187,7 +199,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                 children: [
                   Text(
                     widget.editItem != null
-                        ? 'Edit'
+                        ? 'Ubah'
                         : (widget.type == TransactionType.expense
                             ? 'Pengeluaran'
                             : 'Pemasukan'),
@@ -201,7 +213,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                   const SizedBox(height: 5),
                   FittedBox(
                     child: Text(
-                      'Rp $_inputAmount',
+                      '${CurrencyFormatter.symbol} $_inputAmount',
                       style: TextStyle(
                         color: color,
                         fontSize: 48,
@@ -435,20 +447,21 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
               height: 56,
               child: ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: _selectedCategoryId != null
-                      ? color
-                      : (isDark ? Colors.white10 : Colors.grey[300]),
-                  elevation: _selectedCategoryId != null ? 8 : 0,
+                  backgroundColor: color,
+                  disabledBackgroundColor: isDark ? Colors.white10 : Colors.grey[300],
+                  elevation: _canSave ? 8 : 0,
                   shadowColor: color.withValues(alpha: 0.4),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                   ),
                 ),
-                onPressed: _selectedCategoryId != null ? _submit : null,
-                child: const Text(
-                  'SIMPAN TRANSAKSI',
+                onPressed: _canSave ? _submit : null,
+                child: Text(
+                  _selectedCategoryId == null
+                      ? 'Pilih kategori dulu'
+                      : (_amount <= 0 ? 'Isi nominal dulu' : 'SIMPAN TRANSAKSI'),
                   style: TextStyle(
-                    color: Colors.white,
+                    color: _canSave ? Colors.white : (isDark ? Colors.white60 : Colors.grey[700]),
                     fontWeight: FontWeight.bold,
                     fontSize: 16,
                     letterSpacing: 1,

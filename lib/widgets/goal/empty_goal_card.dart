@@ -64,7 +64,7 @@ class EmptyGoalCard extends StatelessWidget {
                   ),
                   const SizedBox(height: 4),
                   Text(
-                    'Tap untuk buat target tabungan baru',
+                    'Pencet buat bikin target tabungan',
                     style: TextStyle(
                       fontSize: 12,
                       color: isDark ? Colors.grey[400] : Colors.grey[600],

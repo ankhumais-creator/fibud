@@ -1,17 +1,26 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
-    id("com.google.gms.google-services")
 }
 
+// Kunci rilis: android/key.properties (tidak ikut git). Tanpa berkas itu, rilis memakai kunci debug.
+val kunci =
+    Properties().apply {
+        val berkas = rootProject.file("key.properties")
+        if (berkas.exists()) berkas.inputStream().use { load(it) }
+    }
+
 android {
-    namespace = "com.example.fibud"
+    namespace = "com.kodokapp.fibud"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion
 
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
     }
@@ -21,8 +30,7 @@ android {
     }
 
     defaultConfig {
-        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
-        applicationId = "com.example.fibud"
+        applicationId = "com.kodokapp.fibud"
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
@@ -31,26 +39,34 @@ android {
         versionName = flutter.versionName
     }
 
+    signingConfigs {
+        if (kunci.containsKey("storeFile")) {
+            create("release") {
+                storeFile = file(kunci.getProperty("storeFile"))
+                storePassword = kunci.getProperty("storePassword")
+                keyAlias = kunci.getProperty("keyAlias")
+                keyPassword = kunci.getProperty("keyPassword")
+            }
+        }
+    }
+
+    // Pustaka dikompres di dalam APK supaya unduhannya lebih kecil.
+    packaging {
+        jniLibs.useLegacyPackaging = true
+    }
+
     buildTypes {
         release {
-            // TODO: Add your own signing config for the release build.
-            // Signing with the debug keys for now, so `flutter run --release` works.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release") ?: signingConfigs.getByName("debug")
         }
     }
 }
 
-dependencies {
-    // Import the Firebase BoM
-    implementation(platform("com.google.firebase:firebase-bom:33.7.0"))
-    
-    // Firebase Analytics (recommended)
-    implementation("com.google.firebase:firebase-analytics")
-    
-    // Firebase Auth (for Google Sign-In)
-    implementation("com.google.firebase:firebase-auth")
-}
-
 flutter {
     source = "../.."
+}
+
+dependencies {
+    // java.time di Statistik.kt (minSdk di bawah 26)
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")
 }

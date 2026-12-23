@@ -1,13 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:hive_flutter/hive_flutter.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:firebase_core/firebase_core.dart';
 import 'core/utils/currency_formatter.dart';
 import 'core/utils/error_handler.dart';
 import 'screens/home_screen.dart';
 import 'providers/wallet_provider.dart';
-import 'providers/auth_provider.dart';
 import 'models/models.dart';
 
 void main() async {
@@ -32,9 +31,6 @@ void main() async {
     Hive.registerAdapter(RecurringFrequencyAdapter());
     Hive.registerAdapter(RecurringTransactionAdapter());
     
-    // Initialize Firebase
-    await Firebase.initializeApp();
-    
     runApp(const FiBudApp());
   });
 }
@@ -48,7 +44,6 @@ class FiBudApp extends StatefulWidget {
 
 class _FiBudAppState extends State<FiBudApp> {
   final WalletProvider _walletProvider = WalletProvider();
-  final AuthProvider _authProvider = AuthProvider();
   bool _isLoading = true;
   String? _initError;
 
@@ -61,7 +56,6 @@ class _FiBudAppState extends State<FiBudApp> {
   Future<void> _initializeApp() async {
     try {
       await _walletProvider.init();
-      await _authProvider.init();
       // Sync CurrencyFormatter with saved currency
       CurrencyFormatter.setCurrency(
         _walletProvider.currencyCode,
@@ -130,7 +124,7 @@ class _FiBudAppState extends State<FiBudApp> {
                   const Icon(Icons.error_outline, size: 64, color: Color(0xFFFF7675)),
                   const SizedBox(height: 20),
                   const Text(
-                    'Gagal Memuat Aplikasi',
+                    'Gagal Buka Aplikasi',
                     style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(height: 12),
@@ -164,6 +158,10 @@ class _FiBudAppState extends State<FiBudApp> {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
       title: 'FiBud',
+      // Pemilih tanggal dan teks bawaan Flutter ikut berbahasa Indonesia.
+      locale: const Locale('id'),
+      supportedLocales: const [Locale('id')],
+      localizationsDelegates: GlobalMaterialLocalizations.delegates,
       
       // --- LIGHT THEME ---
       theme: ThemeData(
@@ -202,7 +200,7 @@ class _FiBudAppState extends State<FiBudApp> {
       ),
       
       themeMode: _walletProvider.isDark ? ThemeMode.dark : ThemeMode.light,
-      home: HomeScreen(provider: _walletProvider, authProvider: _authProvider),
+      home: HomeScreen(provider: _walletProvider),
     );
   }
 }
