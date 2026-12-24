@@ -4,7 +4,7 @@ import 'dart:io';
 import 'package:hive/hive.dart';
 
 /// Harus sama dengan `version` di pubspec.yaml (dijaga oleh tes).
-const String versiAplikasi = '1.0.0';
+const String versiAplikasi = '1.0.1';
 
 const String alamatDukung = 'https://kodokapp.com/dukung';
 const String alamatProyek = 'https://kodokapp.com/fibud';

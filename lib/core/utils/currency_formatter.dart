@@ -16,15 +16,20 @@ class CurrencyFormatter {
   static String get symbol => _symbol;
   static String get code => _code;
 
-  /// Format amount to full currency string (e.g., "Rp 1.000.000")
+  /// Format amount to full currency string (e.g., "Rp 1.000.000", "$ 12,50")
   static String format(double amount) {
-    final absAmount = amount.abs();
+    final parts = amount.abs().toStringAsFixed(2).split('.');
     final sign = amount < 0 ? '-' : '';
-    return "$sign$_symbol ${absAmount.toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'), 
-      (Match m) => '${m[1]}.'
-    )}";
+    final whole = parts[0].replaceAllMapped(
+      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
+      (Match m) => '${m[1]}.',
+    );
+    return '$sign$_symbol $whole${parts[1] == '00' ? '' : ',${parts[1]}'}';
   }
+
+  /// Angka polos untuk kolom isian dan CSV: tanpa ".0", desimalnya tidak dibuang.
+  static String plain(double amount) =>
+      amount == amount.truncateToDouble() ? amount.toStringAsFixed(0) : amount.toString();
 
   /// Format amount to compact currency string (e.g., "1jt", "500rb")
   static String formatCompact(double amount) {

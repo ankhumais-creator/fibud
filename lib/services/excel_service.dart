@@ -4,12 +4,10 @@ import '../models/models.dart';
 import '../providers/wallet_provider.dart';
 
 class ExcelService {
-  static String _formatCurrency(double amount, String symbol) {
-    final formatted = amount.abs().toInt().toString().replaceAllMapped(
-      RegExp(r'(\d{1,3})(?=(\d{3})+(?!\d))'),
-      (Match m) => '${m[1]}.',
-    );
-    return '${amount < 0 ? '-' : ''}$symbol $formatted';
+  /// Format sel uang: angkanya tetap angka, jadi bisa dijumlah di Excel.
+  static NumFormat _moneyFormat(double amount, String symbol) {
+    final angka = amount == amount.truncateToDouble() ? '#,##0' : '#,##0.00';
+    return NumFormat.custom(formatCode: '"$symbol" $angka;-"$symbol" $angka');
   }
   
   // Simple date format
@@ -53,7 +51,8 @@ class ExcelService {
 
       
       final categories = provider.categories;
-      String money(double v) => _formatCurrency(v, provider.currencySymbol);
+      CellStyle uang(double v, CellStyle style) =>
+          style.copyWith(numberFormat: _moneyFormat(v, provider.currencySymbol));
       final accounts = provider.accounts;
       
       // ========== STYLES ==========
@@ -125,27 +124,22 @@ class ExcelService {
         ..value = TextCellValue('Total Pemasukan')
         ..cellStyle = totalStyle;
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 1, rowIndex: currentRow))
-        ..value = TextCellValue(money(totalIncome))
-        ..cellStyle = incomeStyle;
+        ..value = DoubleCellValue(totalIncome)
+        ..cellStyle = uang(totalIncome, incomeStyle);
       
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 2, rowIndex: currentRow))
         ..value = TextCellValue('Total Pengeluaran')
         ..cellStyle = totalStyle;
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 3, rowIndex: currentRow))
-        ..value = TextCellValue(money(totalExpense))
-        ..cellStyle = expenseStyle;
+        ..value = DoubleCellValue(totalExpense)
+        ..cellStyle = uang(totalExpense, expenseStyle);
       
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: currentRow))
         ..value = TextCellValue('Saldo')
         ..cellStyle = totalStyle;
       sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: currentRow))
-        ..value = TextCellValue(money(balance))
-        ..cellStyle = CellStyle(
-          bold: true,
-          fontColorHex: balance >= 0 
-              ? ExcelColor.fromHexString('#00B894')
-              : ExcelColor.fromHexString('#FF7675'),
-        );
+        ..value = DoubleCellValue(balance)
+        ..cellStyle = uang(balance, balance >= 0 ? incomeStyle : expenseStyle);
       
       currentRow += 2;
 
@@ -191,8 +185,8 @@ class ExcelService {
         
         // Amount
         final amountCell = sheet.cell(CellIndex.indexByColumnRow(columnIndex: 4, rowIndex: currentRow));
-        amountCell.value = TextCellValue(money(tx.amount));
-        amountCell.cellStyle = amountStyle;
+        amountCell.value = DoubleCellValue(tx.amount);
+        amountCell.cellStyle = uang(tx.amount, amountStyle);
         
         // Note
         sheet.cell(CellIndex.indexByColumnRow(columnIndex: 5, rowIndex: currentRow))

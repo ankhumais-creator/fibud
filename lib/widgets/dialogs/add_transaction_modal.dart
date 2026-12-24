@@ -35,9 +35,7 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
   void initState() {
     super.initState();
     if (widget.editItem != null) {
-      String amt = widget.editItem!.amount.toString();
-      if (amt.endsWith('.0')) amt = amt.substring(0, amt.length - 2);
-      _inputAmount = amt;
+      _inputAmount = CurrencyFormatter.plain(widget.editItem!.amount);
       _selectedCategoryId = widget.editItem!.categoryId;
       _selectedAccountId = widget.editItem!.accountId;
       _selectedDate = widget.editItem!.date;
@@ -65,6 +63,8 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
     setState(() {
       if (value == '.') {
         if (!_inputAmount.contains('.') && _inputAmount.length < 11) _inputAmount += value;
+      } else if (value == '000') {
+        if (_inputAmount != '0' && !_inputAmount.contains('.') && _inputAmount.length < 10) _inputAmount += value;
       } else if (_inputAmount == '0') {
         _inputAmount = value;
       } else if (_inputAmount.length < 12) {
@@ -426,7 +426,10 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                   Expanded(
                     child: Row(
                       children: [
-                        _key('.', textColor, icon: Icons.circle, iconSize: 8),
+                        // Rupiah tidak pakai sen: titik gampang dikira pemisah ribuan.
+                        CurrencyFormatter.code == 'IDR'
+                            ? _key('000', textColor)
+                            : _key('.', textColor, icon: Icons.circle, iconSize: 8),
                         _key('0', textColor),
                         _actionKey(
                           Icons.backspace_outlined,

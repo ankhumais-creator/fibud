@@ -379,14 +379,14 @@ void main() {
   });
 
   group('Month Change Logic', () {
-    test('changeMonth forward increments month', () {
+    test('changePeriod forward increments month', () {
       final date = DateTime(2024, 12, 15);
       final newDate = DateTime(date.year, date.month + 1);
       expect(newDate.month, 1);
       expect(newDate.year, 2025);
     });
 
-    test('changeMonth backward decrements month', () {
+    test('changePeriod backward decrements month', () {
       final date = DateTime(2024, 1, 15);
       final newDate = DateTime(date.year, date.month - 1);
       expect(newDate.month, 12);

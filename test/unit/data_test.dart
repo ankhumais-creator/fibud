@@ -238,13 +238,41 @@ void main() {
     );
   });
 
-  test('Excel memakai simbol mata uang pilihan', () async {
+  test('Excel menyimpan uang sebagai angka dengan simbol mata uang pilihan', () async {
     p.setCurrency('MYR', 'RM');
     await p.addTransaction(tx('t', 1500, DateTime(2026, 12, 2)));
+    await p.addTransaction(tx('u', 12.5, DateTime(2026, 12, 3)));
     final bytes = ExcelService.buildExcel(provider: p, month: DateTime(2026, 12))!;
-    final sel = Excel.decodeBytes(bytes)['Laporan'].rows.expand((r) => r).map((c) => '${c?.value}').toList();
-    expect(sel, contains('RM 1.500'));
-    expect(sel.where((s) => s.startsWith('Rp')), isEmpty);
+    final sel = Excel.decodeBytes(bytes)['Laporan'].rows.expand((r) => r).whereType<Data>().toList();
+    Data uang(num v) => sel.firstWhere((c) => switch (c.value) {
+          IntCellValue(:final value) => value == v,
+          DoubleCellValue(:final value) => value == v,
+          _ => false,
+        });
+    expect(uang(1500).cellStyle!.numberFormat.formatCode, contains('"RM" #,##0'));
+    expect(uang(12.5).cellStyle!.numberFormat.formatCode, contains('#,##0.00'));
+    expect(sel.where((c) => '${c.value}'.startsWith('RM')), isEmpty);
+  });
+
+  test('panah tanggal menggeser seminggu, rentang pilihan, atau sebulan', () {
+    p.setDateFilter(DateFilterMode.weekly);
+    final awal = p.dateFilterLabel;
+    p.changePeriod(1);
+    final maju = p.dateFilterLabel;
+    p.changePeriod(-1);
+    expect(p.dateFilterLabel, awal);
+    expect(maju, isNot(awal));
+
+    p.setDateFilter(DateFilterMode.custom, startDate: DateTime(2026, 12, 21), endDate: DateTime(2026, 12, 24));
+    p.changePeriod(1);
+    expect(p.dateFilterLabel, '25/12 - 28/12');
+    p.changePeriod(-2);
+    expect(p.dateFilterLabel, '17/12 - 20/12');
+
+    p.setDateFilter(DateFilterMode.monthly);
+    final bulan = p.selectedMonthName;
+    p.changePeriod(1);
+    expect(p.selectedMonthName, isNot(bulan));
   });
 
   group('kabar versi', () {

@@ -1,3 +1,4 @@
+import 'package:fibud/core/utils/currency_formatter.dart';
 import 'dart:io';
 
 import 'package:fibud/providers/wallet_provider.dart';
@@ -61,8 +62,27 @@ void main() {
     expect(find.text(judul), findsNothing);
   });
 
+  testWidgets('rupiah: tombol 000, bukan titik', (tester) async {
+    await siapkan(tester);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AddTransactionModal(type: TransactionType.expense, provider: p, onSubmit: () {}),
+        ),
+      ),
+    );
+    expect(find.byIcon(Icons.circle), findsNothing);
+    await tester.tap(find.text('000'));
+    await tester.tap(find.text('5'));
+    await tester.tap(find.text('000'));
+    await tester.pumpAndSettle();
+    expect(find.text('Rp 5000'), findsOneWidget);
+  });
+
   testWidgets('tombol simpan menjelaskan yang kurang; titik tidak membuat galat', (tester) async {
     await siapkan(tester);
+    CurrencyFormatter.setCurrency('USD', r'$');
+    addTearDown(() => CurrencyFormatter.setCurrency('IDR', 'Rp'));
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -77,10 +97,10 @@ void main() {
     await tester.tap(find.byIcon(Icons.circle));
     await tester.tap(find.byIcon(Icons.circle));
     await tester.pumpAndSettle();
-    expect(find.text('Rp 0.'), findsOneWidget);
+    expect(find.text(r'$ 0.'), findsOneWidget);
     await tester.tap(find.text('5'));
     await tester.pumpAndSettle();
-    expect(find.text('Rp 0.5'), findsOneWidget);
+    expect(find.text(r'$ 0.5'), findsOneWidget);
     expect(find.text('SIMPAN TRANSAKSI'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });

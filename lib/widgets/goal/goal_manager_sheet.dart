@@ -29,7 +29,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
     super.initState();
     _nameController = TextEditingController(text: widget.provider.goalName);
     _targetController = TextEditingController(
-      text: widget.provider.goalTargetAmount.toInt().toString(),
+      text: CurrencyFormatter.plain(widget.provider.goalTargetAmount),
     );
     _savedController = TextEditingController();
   }
@@ -280,7 +280,7 @@ class _GoalManagerSheetState extends State<GoalManagerSheet> {
               if (name.isNotEmpty && target > 0) {
                 widget.provider.updateGoal(name: name, target: target, saved: 0);
                 _nameController.text = name;
-                _targetController.text = target.toInt().toString();
+                _targetController.text = CurrencyFormatter.plain(target);
                 widget.onUpdate();
                 Navigator.pop(ctx);
                 Navigator.pop(context);

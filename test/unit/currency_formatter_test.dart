@@ -37,9 +37,12 @@ void main() {
         expect(CurrencyFormatter.format(-50000), '-Rp 50.000');
       });
 
-      test('truncates decimals', () {
-        expect(CurrencyFormatter.format(1234.56), 'Rp 1.234');
-        expect(CurrencyFormatter.format(999.99), 'Rp 999');
+      test('desimal ditampilkan, bukan dibuang', () {
+        expect(CurrencyFormatter.format(1234.56), 'Rp 1.234,56');
+        expect(CurrencyFormatter.format(-12.5), '-Rp 12,50');
+        expect(CurrencyFormatter.format(999.999), 'Rp 1.000');
+        expect(CurrencyFormatter.plain(12.5), '12.5');
+        expect(CurrencyFormatter.plain(12500), '12500');
       });
     });
 

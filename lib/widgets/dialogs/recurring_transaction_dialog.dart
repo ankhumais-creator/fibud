@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../../models/models.dart';
 import '../../providers/wallet_provider.dart';
+import '../../core/utils/currency_formatter.dart';
 
 class RecurringTransactionDialog extends StatefulWidget {
   final WalletProvider provider;
@@ -38,7 +39,7 @@ class _RecurringTransactionDialogState extends State<RecurringTransactionDialog>
     if (isEditing) {
       final e = widget.existing!;
       _nameController.text = e.name;
-      _amountController.text = e.amount.toInt().toString();
+      _amountController.text = CurrencyFormatter.plain(e.amount);
       _noteController.text = e.note ?? '';
       _selectedCategoryId = e.categoryId;
       _selectedAccountId = e.accountId;

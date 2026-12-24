@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:hive/hive.dart';
 import '../models/models.dart';
 import '../services/cadangan.dart';
+import '../core/utils/currency_formatter.dart';
 
 // Enum for date filter mode
 enum DateFilterMode { monthly, weekly, custom }
@@ -181,8 +182,20 @@ class WalletProvider extends ChangeNotifier {
     return months[month - 1];
   }
 
-  void changeMonth(int offset) {
-    _selectedDate = DateTime(_selectedDate.year, _selectedDate.month + offset);
+  /// Panah kiri/kanan: geser sebulan, seminggu, atau sepanjang rentang pilihan.
+  void changePeriod(int offset) {
+    if (_dateFilterMode == DateFilterMode.weekly) {
+      _selectedDate = DateUtils.addDaysToDate(_selectedDate, 7 * offset);
+    } else if (_dateFilterMode == DateFilterMode.custom && _customStartDate != null && _customEndDate != null) {
+      final start = DateUtils.dateOnly(_customStartDate!), end = DateUtils.dateOnly(_customEndDate!);
+      final days = (DateTime.utc(end.year, end.month, end.day)
+              .difference(DateTime.utc(start.year, start.month, start.day))
+              .inDays + 1) * offset;
+      _customStartDate = DateUtils.addDaysToDate(start, days);
+      _customEndDate = DateUtils.addDaysToDate(end, days);
+    } else {
+      _selectedDate = DateTime(_selectedDate.year, _selectedDate.month + offset);
+    }
     notifyListeners();
   }
   
@@ -474,9 +487,7 @@ class WalletProvider extends ChangeNotifier {
 
       final dateStr = '${tx.date.day}/${tx.date.month}/${tx.date.year}';
       final typeStr = cat.type == TransactionType.expense ? 'Pengeluaran' : 'Pemasukan';
-      final amountStr = tx.amount == tx.amount.truncateToDouble()
-          ? tx.amount.toStringAsFixed(0)
-          : tx.amount.toString();
+      final amountStr = CurrencyFormatter.plain(tx.amount);
 
       csv += '${[dateStr, acc.name, cat.name, typeStr, amountStr, tx.note ?? '-'].map(_csvCell).join(';')}\n';
     }

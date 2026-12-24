@@ -31,7 +31,7 @@ class DateNavigator extends StatelessWidget {
             ),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-            onPressed: () => provider.changeMonth(-1),
+            onPressed: () => provider.changePeriod(-1),
           ),
           Text(
             provider.dateFilterLabel.toUpperCase(),
@@ -49,7 +49,7 @@ class DateNavigator extends StatelessWidget {
             ),
             padding: EdgeInsets.zero,
             constraints: const BoxConstraints(),
-            onPressed: () => provider.changeMonth(1),
+            onPressed: () => provider.changePeriod(1),
           ),
         ],
       ),
